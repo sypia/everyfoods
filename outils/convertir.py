@@ -8,7 +8,9 @@ Relevés faits sur https://everyfoods.ch/fr/collections/all-products et les page
   les serveurs d'Every (Shopify, Storyblok) : on ne stocke que leur adresse, réduite à 480 px ;
 - source/avis_brut_AAAA-MM-JJ.txt : « nom | page produit | note moyenne des clients | nombre d'avis »
   (note vide et 0 avis quand la page dit qu'il n'y a pas encore d'avis). Les avis écrits ne sont pas
-  copiés : le site renvoie vers la page produit.
+  copiés : le site renvoie vers la page produit ;
+- source/ingredients_brut_AAAA-MM-JJ.json : liste [[nom, texte des ingrédients]], relevée dans la
+  rubrique « Ingrédients » de chaque page produit (texte tel quel, allergènes en majuscules).
 Le script prend le relevé le plus récent de chaque sorte.
 Ne jamais éditer donnees/catalogue.js à la main : ajouter un relevé puis relancer ce script.
 Usage : python3 outils/convertir.py
@@ -34,6 +36,10 @@ def slug(nom):
 
 def dernier(sorte):
     fichiers = sorted(glob.glob(os.path.join(RACINE, 'source', sorte + '_brut_*.txt')))
+    return fichiers[-1] if fichiers else None
+
+def dernier_json(sorte):
+    fichiers = sorted(glob.glob(os.path.join(RACINE, 'source', sorte + '_brut_*.json')))
     return fichiers[-1] if fichiers else None
 
 def lignes(chemin, nb_champs):
@@ -82,6 +88,12 @@ def main():
             if note:
                 p['noteEvery'] = float(note)
 
+    ch_ingr = dernier_json('ingredients')
+    if ch_ingr:
+        for nom, texte in json.load(open(ch_ingr, encoding='utf-8')):
+            assert slug(nom) in produits, f'ingrédients : produit inconnu « {nom} »'
+            produits[slug(nom)]['ingr'] = texte.strip()
+
     def date(ch):
         m = re.search(r'(\d{4}-\d{2}-\d{2})', os.path.basename(ch or ''))
         return m.group(1) if m else ''
@@ -100,7 +112,8 @@ def main():
         f.write(' });\n')
     manque = lambda k: [produits[p]['nom'] for p in ordre if k not in produits[p]]
     print(len(ordre), 'produits ·', len(ordre) - len(manque('photo')), 'photos ·',
-          len(ordre) - len(manque('noteEvery')), 'notes Every ·', len(ordre) - len(manque('page')), 'pages produit')
+          len(ordre) - len(manque('noteEvery')), 'notes Every ·', len(ordre) - len(manque('page')), 'pages produit ·',
+          len(ordre) - len(manque('ingr')), 'listes d\'ingrédients')
     if manque('page'):
         print('Sans page produit :', ', '.join(manque('page')))
 

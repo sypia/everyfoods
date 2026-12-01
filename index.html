@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="everyfoods-version" content="20261201142518">
-<meta name="everyfoods-pied" content="bêta 1.5 · 01.12.26">
+<meta name="everyfoods-version" content="20261201144553">
+<meta name="everyfoods-pied" content="bêta 1.6 · 01.12.26">
 <meta name="theme-color" content="#fbfaf7">
 <title>every · nous</title>
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -157,6 +157,14 @@ textarea{width:100%;margin-top:14px;min-height:84px;font-size:16px;padding:10px 
 .f-every{margin-top:14px;padding:11px 13px;border-radius:14px;border:1px solid var(--trait);background:#fff;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .f-every .l small{display:block;color:var(--doux);font-size:12px;margin-top:2px}
 .f-every a{font-size:13px;font-weight:600;color:var(--orange);text-decoration:none;white-space:nowrap}
+.trouve{font-size:12px;color:#6b6555;background:#fdf0e6;border-radius:8px;padding:2px 7px;margin-top:4px;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.carte .trouve{margin-top:0}
+.f-ingr{margin-top:14px;font-size:13.5px;line-height:1.5;color:#3d3a33}
+.f-ingr h3{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--doux);margin-bottom:5px}
+.f-ingr .txt{white-space:pre-line}
+.f-ingr .txt.court{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.f-ingr button{margin-top:4px;font-size:13px;font-weight:600;color:var(--orange)}
+mark{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 .pied{text-align:center;font-size:11px;color:#b3ad9f;margin:26px 0 8px}
 </style>
 </head>
@@ -182,7 +190,7 @@ textarea{width:100%;margin-top:14px;min-height:84px;font-size:16px;padding:10px 
 <div class="voile centre cache" id="boiteVoile"><div class="boite" id="boite" role="dialog" aria-modal="true"></div></div>
 <div class="toast cache" id="toast" aria-live="polite"><span id="toastTxt"></span><button id="toastBtn">Annuler</button></div>
 
-<script src="donnees/catalogue.js?v=20261201142518"></script>
+<script src="donnees/catalogue.js?v=20261201144553"></script>
 <script>
 (function () {
 'use strict';
@@ -205,6 +213,10 @@ const K = { etat: 'everyfoods.etat.v1', profil: 'everyfoods.profil.v1', vue: 'ev
 
 const CAT = (window.EF && window.EF.catalogue) || { produits: [] };
 const PROD = {}; CAT.produits.forEach(p => PROD[p.id] = p);
+const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Ingrédients pour la recherche : sans les mentions de traces (« Peut contenir… ») ni les notes bio.
+const ingrPrincipaux = (t) => (t || '').split('\n').filter(l => !/^\s*(peut contenir|\*|allergènes)/i.test(l)).join(' ');
+CAT.produits.forEach(p => { p._nom = norm(p.nom); p._ing = norm(ingrPrincipaux(p.ingr)); });
 
 // ===========================================================================
 // MÉMOIRE LOCALE
@@ -250,7 +262,6 @@ const vignette = (p, taille, nb) => `<div class="vg" style="width:${taille}px;he
 const virg = (x) => String(x).replace('.', ',');
 const noteEvery = (p) => p.noteEvery ? `<span class="ev" title="Note moyenne des clients Every">Every <b>${virg(p.noteEvery.toFixed(1))}</b> <span class="st">★</span> (${p.avis})</span>` : '';
 const chf = (x) => x.toFixed(2).replace('.', ',');
-const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function metaPlat(d, avecStock) {
   const m = [];
   if (d.note) m.push(`<span class="st" aria-label="${d.note} sur 5">${etoiles(d.note)}</span>`);
@@ -292,10 +303,56 @@ function vueCongelo() {
   $('#vue').innerHTML = h;
 }
 
+// Recherche : « coco » (nom ou ingrédient), « sans coriandre » (exclut), « coco, sans soja » (combine).
+const echapRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function lireRecherche(q) {
+  return q.split(',').map(t => norm(t).trim()).filter(Boolean).map(t => {
+    const sans = /^sans\s+/.test(t);
+    const mot = t.replace(/^sans\s+/, '').trim();
+    return mot ? { sans, mot, re: new RegExp('(^|[^a-z0-9])' + echapRe(mot)) } : null;
+  }).filter(Boolean);
+}
+// Renvoie null si le plat est écarté, sinon le morceau d'ingrédient qui a été trouvé (ou '').
+function correspond(p, termes) {
+  let extrait = '';
+  for (const t of termes) {
+    if (t.sans) {   // « avoine sans gluten » ne compte pas comme du gluten
+      if (t.re.test(p._ing.replace(/sans\s+[a-z]+/g, ' '))) return null;
+    } else if (p._nom.includes(t.mot)) {
+      continue;
+    } else if (t.re.test(p._ing)) {
+      if (!extrait) extrait = morceauIngr(p, t.mot);
+    } else return null;
+  }
+  return extrait;
+}
+function morceauIngr(p, mot) {
+  const parts = ingrPrincipaux(p.ingr).split(/,(?![^(]*\))/);   // virgules hors parenthèses
+  const re = new RegExp('(^|[^a-z0-9])' + echapRe(mot));
+  const m = parts.find(x => re.test(norm(x)));
+  if (!m) return '';
+  const x = m.trim().replace(/\.$/, '');
+  return x.length > 60 ? x.slice(0, 58).trim() + '…' : x;
+}
+// Surligne les termes cherchés (comparaison sans accents ; NFD ne change pas la longueur des lettres usuelles en NFC)
+function surligner(texte, termes) {
+  const pos = termes.filter(t => !t.sans);
+  if (!pos.length) return esc(texte);
+  const n = norm(texte);
+  if (n.length !== texte.length) return esc(texte);   // sécurité : positions non fiables
+  const zones = [];
+  pos.forEach(t => { const re = new RegExp(echapRe(t.mot), 'g'); let m; while ((m = re.exec(n))) zones.push([m.index, m.index + t.mot.length]); });
+  if (!zones.length) return esc(texte);
+  zones.sort((a, b) => a[0] - b[0]);
+  let out = '', i = 0;
+  zones.forEach(([a, b]) => { if (a < i) return; out += esc(texte.slice(i, a)) + '<mark>' + esc(texte.slice(a, b)) + '</mark>'; i = b; });
+  return out + esc(texte.slice(i));
+}
+
 const FILTRES = [['tout', 'Tout'], ['pasgoute', 'Pas goûté'], ['fav', 'Favoris'], ['rach', 'À racheter'], ['stock', 'Congélo']];
 function vueCatalogue() {
   const garder = document.activeElement && document.activeElement.id === 'cherche';
-  let h = `<div class="outils"><input id="cherche" class="cherche" type="search" placeholder="Chercher un plat" value="${esc(cat.q)}" autocomplete="off">
+  let h = `<div class="outils"><input id="cherche" class="cherche" type="search" placeholder="Plat ou ingrédient, ex. sans coriandre" value="${esc(cat.q)}" autocomplete="off">
     <div class="chips">${FILTRES.map(([k, l]) => `<button data-filtre="${k}" class="${cat.filtre === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="tri">Tri : <button data-tri="az" class="${cat.tri === 'az' ? 'on' : ''}">A-Z</button><button data-tri="note" class="${cat.tri === 'note' ? 'on' : ''}">Ma note</button><button data-tri="every" class="${cat.tri === 'every' ? 'on' : ''}">Note Every</button>
       <span class="esp"></span>
@@ -303,12 +360,12 @@ function vueCatalogue() {
         <button data-aff="liste" class="${cat.aff === 'liste' ? 'on' : ''}" aria-label="Liste"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="3.5" width="4" height="4" rx="1"/><rect x="8" y="4.5" width="10" height="2" rx="1"/><rect x="2" y="12.5" width="4" height="4" rx="1"/><rect x="8" y="13.5" width="10" height="2" rx="1"/></svg></button>
         <button data-aff="grille" class="${cat.aff === 'grille' ? 'on' : ''}" aria-label="Grandes photos"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg></button>
       </div></div>`;
-  const q = norm(cat.q.trim());
+  const termes = lireRecherche(cat.q);
   const autre = autreProfil(profil);
   let nb = 0;
   ORDRE_RUB.forEach(r => {
-    const liste = CAT.produits.filter(p => p.rub.includes(r)).map(p => ({ p, d: plat(profil, p.id), a: plat(autre, p.id) })).filter(({ p, d }) => {
-      if (q && !norm(p.nom).includes(q)) return false;
+    const liste = CAT.produits.filter(p => p.rub.includes(r)).map(p => ({ p, d: plat(profil, p.id), a: plat(autre, p.id), x: termes.length ? correspond(p, termes) : '' })).filter(({ p, d, x }) => {
+      if (x === null) return false;
       if (cat.filtre === 'pasgoute') return !d.goute;
       if (cat.filtre === 'fav') return d.fav;
       if (cat.filtre === 'rach') return d.rach;
@@ -324,16 +381,18 @@ function vueCatalogue() {
     h += `<div class="rub"><span class="dot" style="background:${RUBRIQUES[r].coul}"></span>${RUBRIQUES[r].nom} <span class="nb">· ${liste.length}</span></div>`;
     const noteAutre = (a) => a.note ? `<span>${esc(nomProfil(autre))} <span class="st">★</span>${a.note}</span>` : '';
     if (cat.aff === 'grille') {
-      h += `<div class="grille">` + liste.map(({ p, d, a }) => `<div class="carte" data-fiche="${p.id}">
+      h += `<div class="grille">` + liste.map(({ p, d, a, x }) => `<div class="carte" data-fiche="${p.id}">
           <div class="ph" style="background:${coul(p)}">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
             ${d.fav ? '<span class="cr">♥</span>' : ''}${d.stock ? `<span class="nbq" style="background:${coul(p)}" title="Au congélo">${d.stock}</span>` : ''}</div>
           <div class="tx"><div class="nm">${esc(p.nom)}</div>
             <div class="meta">${metaPlat(d)}${noteAutre(a)}</div>
-            <div class="meta">${noteEvery(p) || '<span class="ev">Every : pas encore d\'avis</span>'}</div></div></div>`).join('') + `</div>`;
+            <div class="meta">${noteEvery(p) || '<span class="ev">Every : pas encore d\'avis</span>'}</div>
+            ${x ? `<span class="trouve" title="${esc(x)}">${surligner(x, termes)}</span>` : ''}</div></div>`).join('') + `</div>`;
     } else {
-      h += liste.map(({ p, d, a }) => `<div class="row" data-fiche="${p.id}">
+      h += liste.map(({ p, d, a, x }) => `<div class="row" data-fiche="${p.id}">
         ${vignette(p, 48)}<div class="n"><div class="nm">${esc(p.nom)}${d.fav ? ' <span class="coeur">♥</span>' : ''}</div>
-        <div class="meta">${metaPlat(d)}${noteAutre(a)}${noteEvery(p)}</div></div>
+        <div class="meta">${metaPlat(d)}${noteAutre(a)}${noteEvery(p)}</div>
+        ${x ? `<span class="trouve" title="${esc(x)}">${surligner(x, termes)}</span>` : ''}</div>
         ${d.stock ? `<span class="stq" title="Au congélo">×${d.stock}</span>` : ''}</div>`).join('');
     }
   });
@@ -381,9 +440,9 @@ function vueCommande() {
 // ===========================================================================
 // FICHE D'UN PLAT
 // ===========================================================================
-let ficheId = null, ficheAstuce = false;
+let ficheId = null, ficheAstuce = false, ingrOuvert = false;
 function ouvrirFiche(id, astuce) {
-  ficheId = id; ficheAstuce = !!astuce;
+  ficheId = id; ficheAstuce = !!astuce; ingrOuvert = false;
   dessinerFiche();
   $('#voile').classList.remove('cache');
 }
@@ -422,9 +481,11 @@ function dessinerFiche() {
     <textarea id="fiche-com" placeholder="Ton avis : goût, piquant, ce que tu changerais…">${esc(d.com)}</textarea>
     <div class="autre">${texteAutre}</div>
     <div class="f-every"><div class="l">${p.noteEvery
-      ? `Clients Every : <span class="st">${etoiles(Math.round(p.noteEvery))}</span> <b>${virg(p.noteEvery.toFixed(1))}</b> sur 5<small>${p.avis} avis · relevé le ${(CAT.releveAvis || CAT.releve).split('-').reverse().join('.')}</small>`
+      ? `Clients Every : <span style="white-space:nowrap"><span class="st">${etoiles(Math.round(p.noteEvery))}</span> <b>${virg(p.noteEvery.toFixed(1))}</b>/5</span><small>${p.avis} avis · relevé le ${(CAT.releveAvis || CAT.releve).split('-').reverse().join('.')}</small>`
       : `Clients Every : pas encore d'avis`}</div>
-      <a href="${esc(p.page || CAT.source)}" target="_blank" rel="noopener">${p.page ? 'Lire les avis ↗' : 'everyfoods.ch ↗'}</a></div>`;
+      <a href="${esc(p.page || CAT.source)}" target="_blank" rel="noopener">${p.page ? 'Lire les avis ↗' : 'everyfoods.ch ↗'}</a></div>
+    ${p.ingr ? `<div class="f-ingr"><h3>Ingrédients</h3><div class="txt${ingrOuvert ? '' : ' court'}">${surligner(p.ingr, lireRecherche(cat.q))}</div>
+      ${p.ingr.length > 220 ? `<button data-act="ingr">${ingrOuvert ? 'Réduire' : 'Tout afficher'}</button>` : ''}</div>` : ''}`;
   if (enSaisie) {   // remplacer tout sauf la zone de texte
     const tmp = document.createElement('div'); tmp.innerHTML = html;
     tmp.querySelector('#fiche-com').replaceWith(ta);
@@ -544,6 +605,7 @@ document.addEventListener('click', (e) => {
     fermerBoite(); afficher(); return;
   }
   if (act === 'copier') return copierListe();
+  if (act === 'ingr') { ingrOuvert = !ingrOuvert; dessinerFiche(); return; }
   if (act === 'fermerBoite') return fermerBoite();
   if (t.dataset.fiche && t.tagName !== 'BUTTON') return ouvrirFiche(t.dataset.fiche);
 });
