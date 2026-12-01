@@ -9,6 +9,8 @@ Relevés faits sur https://everyfoods.ch/fr/collections/all-products et les page
 - source/avis_brut_AAAA-MM-JJ.txt : « nom | page produit | note moyenne des clients | nombre d'avis »
   (note vide et 0 avis quand la page dit qu'il n'y a pas encore d'avis). Les avis écrits ne sont pas
   copiés : le site renvoie vers la page produit ;
+- source/descriptions_brut_AAAA-MM-JJ.txt : « nom | phrase courte du catalogue » (la ligne sous le nom
+  sur la page catalogue ; le paragraphe publicitaire de la page produit n'est pas repris) ;
 - source/ingredients_brut_AAAA-MM-JJ.json : liste [[nom, texte des ingrédients]], relevée dans la
   rubrique « Ingrédients » de chaque page produit (texte tel quel, allergènes en majuscules).
 Le script prend le relevé le plus récent de chaque sorte.
@@ -88,6 +90,12 @@ def main():
             if note:
                 p['noteEvery'] = float(note)
 
+    ch_desc = dernier('descriptions')
+    if ch_desc:
+        for n, (nom, desc) in lignes(ch_desc, 2):
+            assert slug(nom) in produits, f'descriptions, ligne {n} : produit inconnu « {nom} »'
+            produits[slug(nom)]['desc'] = desc
+
     ch_ingr = dernier_json('ingredients')
     if ch_ingr:
         for nom, texte in json.load(open(ch_ingr, encoding='utf-8')):
@@ -113,7 +121,7 @@ def main():
     manque = lambda k: [produits[p]['nom'] for p in ordre if k not in produits[p]]
     print(len(ordre), 'produits ·', len(ordre) - len(manque('photo')), 'photos ·',
           len(ordre) - len(manque('noteEvery')), 'notes Every ·', len(ordre) - len(manque('page')), 'pages produit ·',
-          len(ordre) - len(manque('ingr')), 'listes d\'ingrédients')
+          len(ordre) - len(manque('ingr')), 'listes d\'ingrédients ·', len(ordre) - len(manque('desc')), 'descriptions')
     if manque('page'):
         print('Sans page produit :', ', '.join(manque('page')))
 

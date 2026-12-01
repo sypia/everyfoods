@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="everyfoods-version" content="20261201144553">
-<meta name="everyfoods-pied" content="bêta 1.6 · 01.12.26">
+<meta name="everyfoods-version" content="20261201145225">
+<meta name="everyfoods-pied" content="bêta 1.7 · 01.12.26">
 <meta name="theme-color" content="#fbfaf7">
 <title>every · nous</title>
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -59,7 +59,9 @@ input,textarea{font:inherit;color:inherit}
 .fz .n{flex:1;min-width:0}
 .nm{font-weight:600;font-size:15px}
 .meta{font-size:12px;color:var(--doux);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
-.st{color:var(--etoile);letter-spacing:1px;font-family:system-ui,sans-serif}
+.st{color:var(--etoile);letter-spacing:1px;font-family:system-ui,sans-serif;white-space:nowrap}
+.st .v,.etoiles .v{color:#d8d2c4}
+.st .d,.etoiles .d{background:linear-gradient(90deg,var(--etoile) 50%,#d8d2c4 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tag{font-size:11px;padding:1px 7px;border-radius:9px;background:var(--vertfond);color:var(--vert);font-weight:600}
 .tag.gris{background:var(--creme);color:#6b6555}
 .coeur{color:var(--orange)}
@@ -102,14 +104,16 @@ input,textarea{font:inherit;color:inherit}
 /* Fiche (feuille du bas) */
 .voile{position:fixed;inset:0;background:rgba(29,29,27,.32);z-index:10;display:flex;align-items:flex-end;justify-content:center}
 .voile.cache{display:none}
-.feuille{background:var(--fond);width:100%;max-width:600px;border-radius:22px 22px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
+.feuille{transition:transform .22s ease;will-change:transform;background:var(--fond);width:100%;max-width:600px;border-radius:22px 22px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
 .poignee{width:40px;height:5px;border-radius:3px;background:#d8d2c4;margin:0 auto 12px}
 .f-titre{font-size:22px;font-weight:800;letter-spacing:-.3px;line-height:1.15}
+.f-desc{font-size:14.5px;color:#5c574b;margin-top:5px;line-height:1.4}
 .f-sous{font-size:13px;color:var(--doux);margin-top:4px;display:flex;align-items:center;gap:6px}
 .f-astuce{margin-top:12px;padding:9px 12px;border-radius:12px;background:#fdf0e6;color:#9b4a1d;font-size:13px;font-weight:600}
 .etoiles{display:flex;gap:4px;margin-top:14px}
-.etoiles button{font-size:34px;line-height:1;color:#d8d2c4;padding:2px;font-family:system-ui,sans-serif}
-.etoiles button.on{color:var(--etoile)}
+.etoiles{align-items:center}
+.etoiles button{font-size:34px;line-height:1;color:var(--etoile);padding:2px;font-family:system-ui,sans-serif}
+.etoiles .val{margin-left:8px;font-size:15px;font-weight:700;color:#6b6555}
 .bascules{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .bascules button{padding:8px 13px;border-radius:14px;font-size:14px;font-weight:600;background:var(--creme);color:#6b6555}
 .bascules button.on{background:var(--encre);color:#fff}
@@ -190,7 +194,7 @@ mark{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 <div class="voile centre cache" id="boiteVoile"><div class="boite" id="boite" role="dialog" aria-modal="true"></div></div>
 <div class="toast cache" id="toast" aria-live="polite"><span id="toastTxt"></span><button id="toastBtn">Annuler</button></div>
 
-<script src="donnees/catalogue.js?v=20261201144553"></script>
+<script src="donnees/catalogue.js?v=20261201145225"></script>
 <script>
 (function () {
 'use strict';
@@ -208,7 +212,6 @@ const RUBRIQUES = {   // indexé par identifiant, jamais par position
   snacks:   { nom: 'Snacks sucrés',             coul: '#c45a8a' },
   toppings: { nom: 'Toppings',                  coul: '#5b7f9e' },
 };
-const ORDRE_RUB = ['pates', 'currys', 'bowls', 'dej', 'snacks', 'toppings'];
 const K = { etat: 'everyfoods.etat.v1', profil: 'everyfoods.profil.v1', vue: 'everyfoods.vue.v1', synchro: 'everyfoods.synchro.v1', cat: 'everyfoods.catalogue.v1' };
 
 const CAT = (window.EF && window.EF.catalogue) || { produits: [] };
@@ -238,7 +241,7 @@ const sauverCat = () => ecrire(K.cat, { filtre: cat.filtre, tri: cat.tri, aff: c
 cat.q = '';
 
 const VIDE = { note: 0, com: '', goute: false, fav: false, rach: false, stock: 0, mange: 0, cmd: 0, t: 0 };
-const plat = (pr, id) => Object.assign({}, VIDE, etat.p[pr][id] || {});
+const plat = (pr, id) => { const d = Object.assign({}, VIDE, etat.p[pr][id] || {}); d.note = demi(d.note); return d; };
 function maj(pr, id, changements) {
   const d = Object.assign(plat(pr, id), changements);
   d.t = Math.max(Date.now(), (etat.p[pr][id] && etat.p[pr][id].t || 0) + 1);
@@ -254,7 +257,10 @@ const autreProfil = (id) => PROFILS.find(p => p.id !== id).id;
 // ===========================================================================
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const etoiles = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+// Étoiles par demi-point : pleine (p), à moitié (d), vide (v)
+const typeEtoile = (n, i) => n >= i ? 'p' : n >= i - 0.5 ? 'd' : 'v';
+const etoiles = (n) => [1, 2, 3, 4, 5].map(i => `<span class="${typeEtoile(n, i)}">★</span>`).join('');
+const demi = (x) => Math.max(0, Math.min(5, Math.round((+x || 0) * 2) / 2));
 const coul = (p) => RUBRIQUES[p.rub[0]].coul;
 // Vignette : photo Every (chargée depuis leurs serveurs) sur un fond de la couleur de la rubrique.
 // Si la photo ne charge pas, il reste le carré de couleur.
@@ -264,7 +270,7 @@ const noteEvery = (p) => p.noteEvery ? `<span class="ev" title="Note moyenne des
 const chf = (x) => x.toFixed(2).replace('.', ',');
 function metaPlat(d, avecStock) {
   const m = [];
-  if (d.note) m.push(`<span class="st" aria-label="${d.note} sur 5">${etoiles(d.note)}</span>`);
+  if (d.note) m.push(`<span class="st" aria-label="${virg(d.note)} sur 5">${etoiles(d.note)}</span>`);
   else if (!d.goute) m.push('<span class="tag gris">pas goûté</span>');
   else m.push('<span>goûté, pas noté</span>');
   if (d.rach) m.push('<span class="tag">à racheter</span>');
@@ -362,9 +368,8 @@ function vueCatalogue() {
       </div></div>`;
   const termes = lireRecherche(cat.q);
   const autre = autreProfil(profil);
-  let nb = 0;
-  ORDRE_RUB.forEach(r => {
-    const liste = CAT.produits.filter(p => p.rub.includes(r)).map(p => ({ p, d: plat(profil, p.id), a: plat(autre, p.id), x: termes.length ? correspond(p, termes) : '' })).filter(({ p, d, x }) => {
+  {
+    const liste = CAT.produits.map(p => ({ p, d: plat(profil, p.id), a: plat(autre, p.id), x: termes.length ? correspond(p, termes) : '' })).filter(({ p, d, x }) => {
       if (x === null) return false;
       if (cat.filtre === 'pasgoute') return !d.goute;
       if (cat.filtre === 'fav') return d.fav;
@@ -372,14 +377,13 @@ function vueCatalogue() {
       if (cat.filtre === 'stock') return d.stock > 0;
       return true;
     });
-    if (!liste.length) return;
     const az = (a, b) => a.p.nom.localeCompare(b.p.nom, 'fr');
     liste.sort((a, b) => cat.tri === 'note' ? (b.d.note - a.d.note) || az(a, b)
       : cat.tri === 'every' ? ((b.p.noteEvery || 0) - (a.p.noteEvery || 0)) || ((b.p.avis || 0) - (a.p.avis || 0)) || az(a, b)
       : az(a, b));
-    nb += liste.length;
-    h += `<div class="rub"><span class="dot" style="background:${RUBRIQUES[r].coul}"></span>${RUBRIQUES[r].nom} <span class="nb">· ${liste.length}</span></div>`;
-    const noteAutre = (a) => a.note ? `<span>${esc(nomProfil(autre))} <span class="st">★</span>${a.note}</span>` : '';
+    h += `<div class="rub">${liste.length} ${liste.length > 1 ? 'produits' : 'produit'}</div>`;
+    if (!liste.length) h += `<p class="vide">Aucun plat ne correspond.</p>`;
+    const noteAutre = (a) => a.note ? `<span>${esc(nomProfil(autre))} <span class="st">★</span>${virg(a.note)}</span>` : '';
     if (cat.aff === 'grille') {
       h += `<div class="grille">` + liste.map(({ p, d, a, x }) => `<div class="carte" data-fiche="${p.id}">
           <div class="ph" style="background:${coul(p)}">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
@@ -395,8 +399,7 @@ function vueCatalogue() {
         ${x ? `<span class="trouve" title="${esc(x)}">${surligner(x, termes)}</span>` : ''}</div>
         ${d.stock ? `<span class="stq" title="Au congélo">×${d.stock}</span>` : ''}</div>`).join('');
     }
-  });
-  if (!nb) h += `<p class="vide">Aucun plat ne correspond.</p>`;
+  }
   $('#vue').innerHTML = h;
   if (garder) { const i = $('#cherche'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
@@ -458,16 +461,16 @@ function dessinerFiche() {
   if (enSaisie) {   // ne pas écraser le texte en cours de saisie : on ne redessine que le reste
     ta.dataset.garde = '1';
   }
-  const rubs = p.rub.map(r => RUBRIQUES[r].nom).join(', ');
   const texteAutre = a.note || a.com || a.goute
     ? `<b>${esc(nomProfil(autre))}</b> ${a.note ? `<span class="st">${etoiles(a.note)}</span>` : (a.goute ? 'l\'a goûté, sans note' : '')}${a.com ? `<div class="q">« ${esc(a.com)} »</div>` : ''}`
     : `${esc(nomProfil(autre))} ne l'a pas encore goûté.`;
   const html = `<div class="poignee"></div>
     ${p.photo ? `<div class="f-photo" style="background:${coul(p)}"><img src="${esc(p.photo)}" alt="" decoding="async" onerror="this.remove()"></div>` : ''}
     <div class="f-titre">${esc(p.nom)}</div>
-    <div class="f-sous"><span class="dot" style="background:${coul(p)}"></span>${esc(rubs)} · ${chf(p.prix)} CHF</div>
+    ${p.desc ? `<div class="f-desc">${esc(p.desc)}</div>` : ''}
+    <div class="f-sous">${chf(p.prix)} CHF</div>
     ${ficheAstuce && !d.note ? `<div class="f-astuce">Tu viens de le manger : une note pendant que c'est frais ?</div>` : ''}
-    <div class="etoiles">${[1, 2, 3, 4, 5].map(i => `<button data-note="${i}" class="${i <= d.note ? 'on' : ''}" aria-label="${i} sur 5">★</button>`).join('')}</div>
+    <div class="etoiles" role="group" aria-label="Ma note : touche la moitié gauche d'une étoile pour une demi-étoile">${[1, 2, 3, 4, 5].map(i => `<button data-note="${i}" class="${typeEtoile(d.note, i)}" aria-label="${i} sur 5">★</button>`).join('')}${d.note ? `<span class="val">${virg(d.note)}</span>` : ''}</div>
     <div class="bascules">
       <button data-bascule="goute" class="${d.goute ? 'on' : ''}">${d.goute ? '✓ Goûté' : 'Pas goûté'}</button>
       <button data-bascule="fav" class="fav ${d.fav ? 'on' : ''}">♥ Favori</button>
@@ -481,9 +484,9 @@ function dessinerFiche() {
     <textarea id="fiche-com" placeholder="Ton avis : goût, piquant, ce que tu changerais…">${esc(d.com)}</textarea>
     <div class="autre">${texteAutre}</div>
     <div class="f-every"><div class="l">${p.noteEvery
-      ? `Clients Every : <span style="white-space:nowrap"><span class="st">${etoiles(Math.round(p.noteEvery))}</span> <b>${virg(p.noteEvery.toFixed(1))}</b>/5</span><small>${p.avis} avis · relevé le ${(CAT.releveAvis || CAT.releve).split('-').reverse().join('.')}</small>`
+      ? `Clients Every : <span style="white-space:nowrap"><span class="st">${etoiles(demi(p.noteEvery))}</span> <b>${virg(p.noteEvery.toFixed(1))}</b>/5</span><small>${p.avis} avis · relevé le ${(CAT.releveAvis || CAT.releve).split('-').reverse().join('.')}</small>`
       : `Clients Every : pas encore d'avis`}</div>
-      <a href="${esc(p.page || CAT.source)}" target="_blank" rel="noopener">${p.page ? 'Lire les avis ↗' : 'everyfoods.ch ↗'}</a></div>
+      <a href="${esc(p.page || CAT.source)}" target="_blank" rel="noopener">${p.page ? 'Page Every ↗' : 'everyfoods.ch ↗'}</a></div>
     ${p.ingr ? `<div class="f-ingr"><h3>Ingrédients</h3><div class="txt${ingrOuvert ? '' : ' court'}">${surligner(p.ingr, lireRecherche(cat.q))}</div>
       ${p.ingr.length > 220 ? `<button data-act="ingr">${ingrOuvert ? 'Réduire' : 'Tout afficher'}</button>` : ''}</div>` : ''}`;
   if (enSaisie) {   // remplacer tout sauf la zone de texte
@@ -579,7 +582,10 @@ document.addEventListener('click', (e) => {
     if (ficheId) dessinerFiche(); afficher(); return;
   }
   if (t.dataset.note && ficheId) {
-    const d = plat(profil, ficheId), n = +t.dataset.note;
+    // Moitié gauche de l'étoile : demi-point ; moitié droite : point entier. Toucher la note actuelle l'efface.
+    const r = t.getBoundingClientRect(), i = +t.dataset.note;
+    const n = (e.clientX && e.clientX < r.left + r.width / 2) ? i - 0.5 : i;
+    const d = plat(profil, ficheId);
     maj(profil, ficheId, { note: d.note === n ? 0 : n, goute: true });
     dessinerFiche(); afficher(); return;
   }
@@ -616,6 +622,45 @@ document.addEventListener('pointerdown', (e) => {
   else if (!$('#boiteVoile').classList.contains('cache') && e.target === $('#boiteVoile') && profil) fermerBoite();
 }, true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#boiteVoile').classList.contains('cache') && profil) fermerBoite(); else fermerFiche(); } });
+
+// Téléphone : glisser la fiche vers le bas pour la fermer (comme le menu de Leonida). Depuis n'importe où
+// dans la fiche quand elle est tout en haut de son défilement ; sinon le glissement fait défiler la fiche.
+(function () {
+  const f = $('#feuille');
+  let y0 = 0, x0 = 0, t0 = 0, dy = 0, etatG = '';   // '' rien, 'att' on observe, 'tire' la fiche suit, 'non' ignoré
+  f.addEventListener('touchstart', (e) => {
+    if (!ficheId || e.touches.length !== 1 || e.target.closest('textarea')) { etatG = 'non'; return; }
+    etatG = f.scrollTop <= 0 ? 'att' : 'non';
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); dy = 0;
+  }, { passive: true });
+  f.addEventListener('touchmove', (e) => {
+    if (etatG !== 'att' && etatG !== 'tire') return;
+    const ddy = e.touches[0].clientY - y0, ddx = e.touches[0].clientX - x0;
+    if (etatG === 'att') {
+      if (Math.abs(ddy) < 8 && Math.abs(ddx) < 8) return;
+      if (ddy > 0 && Math.abs(ddy) > Math.abs(ddx) * 1.2) { etatG = 'tire'; f.style.transition = 'none'; }
+      else { etatG = 'non'; return; }
+    }
+    dy = Math.max(0, ddy);
+    f.style.transform = 'translateY(' + dy + 'px)';
+    e.preventDefault();
+  }, { passive: false });
+  const fin = () => {
+    if (etatG !== 'tire') { etatG = ''; return; }
+    etatG = '';
+    const vitesse = dy / Math.max(1, Date.now() - t0);
+    const fermer = dy > Math.min(140, f.offsetHeight * 0.25) || (vitesse > 0.6 && dy > 30);
+    f.style.transition = '';
+    requestAnimationFrame(() => {
+      if (fermer) {
+        f.style.transform = 'translateY(100%)';
+        setTimeout(() => { fermerFiche(); f.style.transform = ''; }, 220);
+      } else f.style.transform = '';
+    });
+  };
+  f.addEventListener('touchend', fin);
+  f.addEventListener('touchcancel', fin);
+})();
 
 // Commentaire : enregistré pendant la frappe
 let comTimer = 0;

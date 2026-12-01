@@ -29,7 +29,7 @@ function clean_plat($d) {
     $t = isset($d['t']) ? (float)$d['t'] : 0;
     if ($t <= 0) return null;
     return [
-        'note'  => entier($d['note'] ?? 0, 0, 5),
+        'note'  => max(0, min(5, round(((float)($d['note'] ?? 0)) * 2) / 2)),   // par demi-étoile
         'com'   => mb_substr((string)($d['com'] ?? ''), 0, 2000),
         'goute' => !empty($d['goute']),
         'fav'   => !empty($d['fav']),
