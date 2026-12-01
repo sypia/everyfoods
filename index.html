@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="everyfoods-version" content="20261201134131">
-<meta name="everyfoods-pied" content="bêta 1.2 · 01.12.26">
+<meta name="everyfoods-version" content="20261201140609">
+<meta name="everyfoods-pied" content="bêta 1.3 · 01.12.26">
 <meta name="theme-color" content="#fbfaf7">
 <title>every · nous</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -55,7 +55,6 @@ input,textarea{font:inherit;color:inherit}
 .btn.g{background:var(--creme);color:var(--encre)}
 .btn:disabled{opacity:.4;cursor:default}
 .fz{display:flex;align-items:center;gap:12px;margin:8px 16px;padding:12px;background:var(--carte);border-radius:16px;border:1px solid var(--trait);cursor:pointer}
-.fz .q{width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff}
 .fz .n{flex:1;min-width:0}
 .nm{font-weight:600;font-size:15px}
 .meta{font-size:12px;color:var(--doux);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
@@ -132,6 +131,11 @@ textarea{width:100%;margin-top:14px;min-height:84px;font-size:16px;padding:10px 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 12px);z-index:20;background:var(--encre);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;font-size:14px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .toast.cache{display:none}
 .toast button{color:#ffb88f;font-weight:700}
+.vg{position:relative;flex:none;border-radius:12px;overflow:hidden}
+.vg img{width:100%;height:100%;object-fit:cover;display:block}
+.vg .nbq{position:absolute;right:3px;bottom:3px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.f-photo{width:calc(100% + 36px);margin:-2px -18px 14px;height:220px;overflow:hidden;background:var(--creme)}
+.f-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .pied{text-align:center;font-size:11px;color:#b3ad9f;margin:26px 0 8px}
 </style>
 </head>
@@ -157,7 +161,7 @@ textarea{width:100%;margin-top:14px;min-height:84px;font-size:16px;padding:10px 
 <div class="voile centre cache" id="boiteVoile"><div class="boite" id="boite" role="dialog" aria-modal="true"></div></div>
 <div class="toast cache" id="toast" aria-live="polite"><span id="toastTxt"></span><button id="toastBtn">Annuler</button></div>
 
-<script src="donnees/catalogue.js?v=20261201134131"></script>
+<script src="donnees/catalogue.js?v=20261201140609"></script>
 <script>
 (function () {
 'use strict';
@@ -216,6 +220,9 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const etoiles = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 const coul = (p) => RUBRIQUES[p.rub[0]].coul;
+// Vignette : photo Every (chargée depuis leurs serveurs) sur un fond de la couleur de la rubrique.
+// Si la photo ne charge pas, il reste le carré de couleur.
+const vignette = (p, taille, nb) => `<div class="vg" style="width:${taille}px;height:${taille}px;background:${coul(p)}">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${nb ? `<span class="nbq" style="background:${coul(p)}">${nb}</span>` : ''}</div>`;
 const chf = (x) => x.toFixed(2).replace('.', ',');
 const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function metaPlat(d, avecStock) {
@@ -252,7 +259,7 @@ function vueCongelo() {
     <button class="btn" data-act="allerCommande">+ Commande reçue</button></div>`;
   if (!items.length) h += `<p class="vide">Rien au congélo pour l'instant.<br>Ajoute des plats depuis le catalogue, ou prépare la prochaine commande.</p>`;
   h += items.map(({ p, d }) => `<div class="fz" data-fiche="${p.id}">
-      <div class="q" style="background:${coul(p)}">${d.stock}</div>
+      ${vignette(p, 56, d.stock)}
       <div class="n"><div class="nm">${esc(p.nom)}${d.fav ? ' <span class="coeur">♥</span>' : ''}</div><div class="meta">${metaPlat(d)}</div></div>
       <button class="btn g" data-mange="${p.id}">J'en mange un</button></div>`).join('');
   if (anciens.length) h += `<p class="vide">${anciens.length} plat(s) en stock ne sont plus au catalogue Every.</p>`;
@@ -282,7 +289,7 @@ function vueCatalogue() {
     nb += liste.length;
     h += `<div class="rub"><span class="dot" style="background:${RUBRIQUES[r].coul}"></span>${RUBRIQUES[r].nom} <span class="nb">· ${liste.length}</span></div>`;
     h += liste.map(({ p, d, a }) => `<div class="row" data-fiche="${p.id}">
-        <div class="n"><div class="nm">${esc(p.nom)}${d.fav ? ' <span class="coeur">♥</span>' : ''}</div>
+        ${vignette(p, 48)}<div class="n"><div class="nm">${esc(p.nom)}${d.fav ? ' <span class="coeur">♥</span>' : ''}</div>
         <div class="meta">${metaPlat(d)}${a.note ? `<span>${esc(nomProfil(autre))} <span class="st">★</span>${a.note}</span>` : ''}</div></div>
         ${d.stock ? `<span class="stq" title="Au congélo">×${d.stock}</span>` : ''}</div>`).join('');
   });
@@ -311,7 +318,7 @@ function vueCommande() {
   });
   let h = `<div class="sec">Dans la commande <span>${n} ${n > 1 ? 'plats' : 'plat'}</span></div>`;
   if (!dans.length) h += `<p class="vide" style="margin:14px 24px">La commande est vide. Ajoute les plats à racheter ci-dessous, ou un plat depuis sa fiche.</p>`;
-  h += dans.map(({ p, ds }) => `<div class="cm"><div class="n" data-fiche="${p.id}"><div class="nm"><span class="dot" style="background:${coul(p)};display:inline-block;margin-right:7px"></span>${esc(p.nom)}</div><div class="meta">${chf(p.prix)} CHF</div></div>
+  h += dans.map(({ p, ds }) => `<div class="cm">${vignette(p, 44)}<div class="n" data-fiche="${p.id}"><div class="nm">${esc(p.nom)}</div><div class="meta">${chf(p.prix)} CHF</div></div>
       <div class="qte">${ds.map(x => `<div class="who">${esc(nomProfil(x.pr))} ${pas(x.pr, p.id, x.d.cmd, 'cmd')}</div>`).join('')}</div></div>`).join('');
   if (n) h += `<div class="tot"><div class="big">≈ ${chf(prix)} CHF</div>
       <div>${PROFILS.map(pr => `${esc(pr.nom)} : ${parPers[pr.id]}`).join(' · ')}</div>
@@ -321,7 +328,7 @@ function vueCommande() {
   if (!envies.length) h += `<p class="vide" style="margin:14px 24px">Rien pour l'instant. Dans la fiche d'un plat, mets « À racheter : oui ».</p>`;
   h += envies.map(({ p, ds }) => {
     const qui = ds.filter(x => x.d.rach).map(x => x.pr);
-    return `<div class="cm"><div class="n" data-fiche="${p.id}"><div class="nm"><span class="dot" style="background:${coul(p)};display:inline-block;margin-right:7px"></span>${esc(p.nom)}</div><div class="meta">Envie de ${qui.map(nomProfil).map(esc).join(' et ')}</div></div>
+    return `<div class="cm">${vignette(p, 44)}<div class="n" data-fiche="${p.id}"><div class="nm">${esc(p.nom)}</div><div class="meta">Envie de ${qui.map(nomProfil).map(esc).join(' et ')}</div></div>
       <button class="btn g" data-ajout="${p.id}" data-qui="${qui.join(',')}">Ajouter</button></div>`;
   }).join('');
   $('#vue').innerHTML = h;
@@ -353,6 +360,7 @@ function dessinerFiche() {
     ? `<b>${esc(nomProfil(autre))}</b> ${a.note ? `<span class="st">${etoiles(a.note)}</span>` : (a.goute ? 'l\'a goûté, sans note' : '')}${a.com ? `<div class="q">« ${esc(a.com)} »</div>` : ''}`
     : `${esc(nomProfil(autre))} ne l'a pas encore goûté.`;
   const html = `<div class="poignee"></div>
+    ${p.photo ? `<div class="f-photo" style="background:${coul(p)}"><img src="${esc(p.photo)}" alt="" decoding="async" onerror="this.remove()"></div>` : ''}
     <div class="f-titre">${esc(p.nom)}</div>
     <div class="f-sous"><span class="dot" style="background:${coul(p)}"></span>${esc(rubs)} · ${chf(p.prix)} CHF</div>
     ${ficheAstuce && !d.note ? `<div class="f-astuce">Tu viens de le manger : une note pendant que c'est frais ?</div>` : ''}
