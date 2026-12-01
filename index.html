@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="everyfoods-version" content="20261201132710">
+<meta name="everyfoods-pied" content="bêta 1.1 · 01.12.26">
+<meta name="theme-color" content="#fbfaf7">
+<title>every · nous</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:title" content="every · nous">
+<meta property="og:description" content="Nos notes et notre congélo de plats Every.">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(polices/inter-Regular.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(polices/inter-SemiBold.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(polices/inter-Bold.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:800;font-display:swap;src:url(polices/inter-ExtraBold.woff2) format('woff2')}
+:root{
+  --fond:#fbfaf7;--carte:#fff;--encre:#1d1d1b;--doux:#8a8577;--trait:#ebe6db;--creme:#ece8de;
+  --orange:#e8692c;--etoile:#e8a52c;--vert:#2f6b34;--vertfond:#e3f1e3;
+  --nav:74px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--fond);color:var(--encre)}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.35;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.app{max-width:600px;margin:0 auto;min-height:100vh;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 16px)}
+
+/* En-tête */
+.top{position:sticky;top:0;z-index:5;background:var(--fond);padding:calc(12px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--trait)}
+.t1{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.sy{width:8px;height:8px;border-radius:50%;background:#cfc9bb;display:inline-block}
+.sy[data-st=ok]{background:#4f9a5b}.sy[data-st=busy]{background:var(--etoile)}.sy[data-st=err]{background:#c8442c}
+.prof{display:flex;background:var(--creme);border-radius:20px;padding:3px}
+.prof button{padding:6px 14px;border-radius:17px;font-size:14px;font-weight:600;color:#666}
+.prof button.on{background:var(--encre);color:#fff}
+
+/* Barre du bas */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:600px;z-index:6;height:calc(var(--nav) + env(safe-area-inset-bottom));padding:9px 0 env(safe-area-inset-bottom);border-top:1px solid var(--trait);background:#fff;display:flex;justify-content:space-around}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#9a958a}
+.nav button svg{width:23px;height:23px}
+.nav button.on{color:var(--orange)}
+.nav .bdg{position:relative;display:block;height:23px}
+.nav .bdg i{position:absolute;top:-4px;right:-12px;font-style:normal;background:var(--orange);color:#fff;font-size:10px;font-weight:700;border-radius:8px;padding:1px 5px;min-width:16px;text-align:center}
+
+/* Congélo */
+.hero{margin:14px 16px 8px;padding:14px 16px;background:var(--encre);color:#fff;border-radius:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hero .l{font-size:13px;opacity:.7}
+.hero .big{font-size:32px;font-weight:800;line-height:1.1}
+.btn{background:var(--orange);color:#fff;font-weight:700;font-size:14px;padding:9px 13px;border-radius:12px;white-space:nowrap}
+.btn.g{background:var(--creme);color:var(--encre)}
+.btn:disabled{opacity:.4;cursor:default}
+.fz{display:flex;align-items:center;gap:12px;margin:8px 16px;padding:12px;background:var(--carte);border-radius:16px;border:1px solid var(--trait);cursor:pointer}
+.fz .q{width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff}
+.fz .n{flex:1;min-width:0}
+.nm{font-weight:600;font-size:15px}
+.meta{font-size:12px;color:var(--doux);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.st{color:var(--etoile);letter-spacing:1px;font-family:system-ui,sans-serif}
+.tag{font-size:11px;padding:1px 7px;border-radius:9px;background:var(--vertfond);color:var(--vert);font-weight:600}
+.tag.gris{background:var(--creme);color:#6b6555}
+.coeur{color:var(--orange)}
+.vide{margin:30px 24px;text-align:center;color:var(--doux);line-height:1.5}
+
+/* Catalogue */
+.outils{padding:12px 16px 4px}
+.cherche{width:100%;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--trait);background:#fff;outline:none}
+.cherche:focus{border-color:#cfc6b4}
+.chips{display:flex;gap:5px;margin-top:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{white-space:nowrap;padding:6px 9px;border-radius:16px;font-size:13px;font-weight:500;background:var(--creme)}
+.chips button.on{background:var(--orange);color:#fff}
+.tri{display:flex;justify-content:flex-end;gap:4px;padding:6px 16px 0;font-size:12px;color:var(--doux)}
+.tri button{padding:2px 6px;border-radius:8px;font-size:12px;color:var(--doux)}
+.tri button.on{background:var(--creme);color:var(--encre);font-weight:600}
+.rub{padding:14px 16px 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--doux);display:flex;align-items:center;gap:7px}
+.rub .nb{font-weight:500;letter-spacing:0}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.row{display:flex;align-items:center;padding:10px 16px;border-bottom:1px solid #eee9df;gap:10px;cursor:pointer}
+.row .n{flex:1;min-width:0}
+.row .stq{font-weight:700;font-size:14px;color:var(--encre);background:var(--creme);border-radius:10px;padding:3px 8px;white-space:nowrap}
+
+/* Commande */
+.sec{padding:16px 16px 6px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+.sec span{font-weight:500;color:var(--doux);font-size:12px}
+.cm{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #eee9df}
+.cm .n{flex:1;min-width:0;cursor:pointer}
+.qte{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.qte .who{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--doux)}
+.pas{display:flex;align-items:center;border:1px solid #ddd7ca;border-radius:16px;overflow:hidden;background:#fff}
+.pas button{width:30px;height:28px;font-size:17px;color:#666;background:#f3f0e9}
+.pas b{min-width:28px;text-align:center;font-size:14px}
+.pas b.z{color:#bbb}
+.tot{margin:14px 16px;padding:14px;border-radius:16px;background:var(--carte);border:1px solid var(--trait);font-size:14px;line-height:1.5}
+.tot .big{font-size:22px;font-weight:800}
+.tot .note{font-size:12px;color:var(--doux);margin-top:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* Fiche (feuille du bas) */
+.voile{position:fixed;inset:0;background:rgba(29,29,27,.32);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.voile.cache{display:none}
+.feuille{background:var(--fond);width:100%;max-width:600px;border-radius:22px 22px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto}
+.poignee{width:40px;height:5px;border-radius:3px;background:#d8d2c4;margin:0 auto 12px}
+.f-titre{font-size:22px;font-weight:800;letter-spacing:-.3px;line-height:1.15}
+.f-sous{font-size:13px;color:var(--doux);margin-top:4px;display:flex;align-items:center;gap:6px}
+.f-astuce{margin-top:12px;padding:9px 12px;border-radius:12px;background:#fdf0e6;color:#9b4a1d;font-size:13px;font-weight:600}
+.etoiles{display:flex;gap:4px;margin-top:14px}
+.etoiles button{font-size:34px;line-height:1;color:#d8d2c4;padding:2px;font-family:system-ui,sans-serif}
+.etoiles button.on{color:var(--etoile)}
+.bascules{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bascules button{padding:8px 13px;border-radius:14px;font-size:14px;font-weight:600;background:var(--creme);color:#6b6555}
+.bascules button.on{background:var(--encre);color:#fff}
+.bascules button.on.fav{background:var(--orange)}
+.lignes{margin-top:14px;border-top:1px solid var(--trait)}
+.ligne{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--trait);font-size:15px}
+.ligne .l small{display:block;font-size:12px;color:var(--doux)}
+textarea{width:100%;margin-top:14px;min-height:84px;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--trait);background:#fff;resize:vertical;outline:none}
+.autre{margin-top:14px;padding:11px 13px;border-radius:14px;background:var(--creme);font-size:14px}
+.autre .q{color:#5c574b;margin-top:3px;font-style:italic}
+.f-lien{display:inline-block;margin-top:14px;font-size:13px;color:var(--doux)}
+
+/* Accueil, confirmation, message */
+.boite{background:var(--fond);width:calc(100% - 32px);max-width:420px;border-radius:22px;padding:22px;margin:auto}
+.voile.centre{align-items:center}
+.boite h2{font-size:20px;font-weight:800}
+.boite p{margin-top:8px;color:#5c574b;font-size:14px;line-height:1.45}
+.choix{display:flex;gap:10px;margin-top:16px}
+.choix button{flex:1;padding:16px;border-radius:16px;background:var(--encre);color:#fff;font-size:17px;font-weight:700}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 12px);z-index:20;background:var(--encre);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;font-size:14px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.toast.cache{display:none}
+.toast button{color:#ffb88f;font-weight:700}
+.pied{text-align:center;font-size:11px;color:#b3ad9f;margin:26px 0 8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="t1">
+      <div class="logo">every · nous <span class="sy" id="sy" title="Synchro"></span></div>
+      <div class="prof" id="prof"></div>
+    </div>
+  </header>
+  <main id="vue"></main>
+  <div class="pied" id="pied"></div>
+</div>
+
+<nav class="nav" id="nav">
+  <button data-v="congelo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>Congélo</button>
+  <button data-v="catalogue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Catalogue</button>
+  <button data-v="commande"><span class="bdg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 11h11l2-8H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><i id="nbcmd" hidden></i></span>Commande</button>
+</nav>
+
+<div class="voile cache" id="voile"><div class="feuille" id="feuille" role="dialog" aria-modal="true"></div></div>
+<div class="voile centre cache" id="boiteVoile"><div class="boite" id="boite" role="dialog" aria-modal="true"></div></div>
+<div class="toast cache" id="toast" aria-live="polite"><span id="toastTxt"></span><button id="toastBtn">Annuler</button></div>
+
+<script src="donnees/catalogue.js?v=20261201132710"></script>
+<script>
+(function () {
+'use strict';
+
+// ===========================================================================
+// RÉGLAGES
+// ===========================================================================
+const SYNC_URL = window.EF_SYNC_URL || 'https://sypia.net/everyfoods-sync/sync.php';   // surcharge possible pour les tests
+const PROFILS = [{ id: 'seb', nom: 'Séb' }, { id: 'laeti', nom: 'Laeti' }];
+const RUBRIQUES = {   // indexé par identifiant, jamais par position
+  pates:    { nom: 'Pâtes & nouilles',         coul: '#e8692c' },
+  currys:   { nom: 'Currys, dals et mijotées', coul: '#c9a227' },
+  bowls:    { nom: 'Bowls signature',           coul: '#4f8a5b' },
+  dej:      { nom: 'Petit-déjeuner',            coul: '#7a6bb5' },
+  snacks:   { nom: 'Snacks sucrés',             coul: '#c45a8a' },
+  toppings: { nom: 'Toppings',                  coul: '#5b7f9e' },
+};
+const ORDRE_RUB = ['pates', 'currys', 'bowls', 'dej', 'snacks', 'toppings'];
+const K = { etat: 'everyfoods.etat.v1', profil: 'everyfoods.profil.v1', vue: 'everyfoods.vue.v1', synchro: 'everyfoods.synchro.v1', cat: 'everyfoods.catalogue.v1' };
+
+const CAT = (window.EF && window.EF.catalogue) || { produits: [] };
+const PROD = {}; CAT.produits.forEach(p => PROD[p.id] = p);
+
+// ===========================================================================
+// MÉMOIRE LOCALE
+// ===========================================================================
+const lire = (k, def) => { try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+let etat = lire(K.etat, null);
+if (!etat || typeof etat !== 'object' || !etat.p) etat = { p: {} };
+PROFILS.forEach(pr => { if (!etat.p[pr.id] || typeof etat.p[pr.id] !== 'object') etat.p[pr.id] = {}; });
+let profil = lire(K.profil, null);
+if (!PROFILS.some(p => p.id === profil)) profil = null;
+let vue = lire(K.vue, 'congelo');
+if (!['congelo', 'catalogue', 'commande'].includes(vue)) vue = 'congelo';
+let cat = Object.assign({ q: '', filtre: 'tout', tri: 'az' }, lire(K.cat, {}));
+cat.q = '';
+
+const VIDE = { note: 0, com: '', goute: false, fav: false, rach: false, stock: 0, mange: 0, cmd: 0, t: 0 };
+const plat = (pr, id) => Object.assign({}, VIDE, etat.p[pr][id] || {});
+function maj(pr, id, changements) {
+  const d = Object.assign(plat(pr, id), changements);
+  d.t = Math.max(Date.now(), (etat.p[pr][id] && etat.p[pr][id].t || 0) + 1);
+  etat.p[pr][id] = d;
+  ecrire(K.etat, etat);
+  synchroBientot();
+}
+const nomProfil = (id) => (PROFILS.find(p => p.id === id) || {}).nom || id;
+const autreProfil = (id) => PROFILS.find(p => p.id !== id).id;
+
+// ===========================================================================
+// OUTILS D'AFFICHAGE
+// ===========================================================================
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const etoiles = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+const coul = (p) => RUBRIQUES[p.rub[0]].coul;
+const chf = (x) => x.toFixed(2).replace('.', ',');
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function metaPlat(d, avecStock) {
+  const m = [];
+  if (d.note) m.push(`<span class="st" aria-label="${d.note} sur 5">${etoiles(d.note)}</span>`);
+  else if (!d.goute) m.push('<span class="tag gris">pas goûté</span>');
+  else m.push('<span>goûté, pas noté</span>');
+  if (d.rach) m.push('<span class="tag">à racheter</span>');
+  if (d.com) m.push(`<span>« ${esc(d.com.length > 28 ? d.com.slice(0, 27).trim() + '…' : d.com)} »</span>`);
+  return m.join('');
+}
+
+// ===========================================================================
+// VUES
+// ===========================================================================
+function afficher() {
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === vue));
+  $('#prof').innerHTML = PROFILS.map(p => `<button data-p="${p.id}" class="${p.id === profil ? 'on' : ''}">${esc(p.nom)}</button>`).join('');
+  const n = totalCommande();
+  const b = $('#nbcmd'); b.hidden = !n; b.textContent = n;
+  if (!profil) { $('#vue').innerHTML = ''; return; }
+  if (vue === 'congelo') vueCongelo();
+  else if (vue === 'catalogue') vueCatalogue();
+  else vueCommande();
+}
+
+function vueCongelo() {
+  const items = CAT.produits.map(p => ({ p, d: plat(profil, p.id) })).filter(x => x.d.stock > 0)
+    .sort((a, b) => a.p.nom.localeCompare(b.p.nom, 'fr'));
+  const total = items.reduce((s, x) => s + x.d.stock, 0);
+  // Plats encore gardés mais retirés du catalogue Every
+  const anciens = Object.keys(etat.p[profil]).filter(id => !PROD[id] && etat.p[profil][id].stock > 0);
+  let h = `<div class="hero"><div><div class="l">Au congélo de ${esc(nomProfil(profil))}</div><div class="big">${total} ${total > 1 ? 'plats' : 'plat'}</div></div>
+    <button class="btn" data-act="allerCommande">+ Commande reçue</button></div>`;
+  if (!items.length) h += `<p class="vide">Rien au congélo pour l'instant.<br>Ajoute des plats depuis le catalogue, ou prépare la prochaine commande.</p>`;
+  h += items.map(({ p, d }) => `<div class="fz" data-fiche="${p.id}">
+      <div class="q" style="background:${coul(p)}">${d.stock}</div>
+      <div class="n"><div class="nm">${esc(p.nom)}${d.fav ? ' <span class="coeur">♥</span>' : ''}</div><div class="meta">${metaPlat(d)}</div></div>
+      <button class="btn g" data-mange="${p.id}">J'en mange un</button></div>`).join('');
+  if (anciens.length) h += `<p class="vide">${anciens.length} plat(s) en stock ne sont plus au catalogue Every.</p>`;
+  $('#vue').innerHTML = h;
+}
+
+const FILTRES = [['tout', 'Tout'], ['pasgoute', 'Pas goûté'], ['fav', 'Favoris'], ['rach', 'À racheter'], ['stock', 'Congélo']];
+function vueCatalogue() {
+  const garder = document.activeElement && document.activeElement.id === 'cherche';
+  let h = `<div class="outils"><input id="cherche" class="cherche" type="search" placeholder="Chercher un plat" value="${esc(cat.q)}" autocomplete="off">
+    <div class="chips">${FILTRES.map(([k, l]) => `<button data-filtre="${k}" class="${cat.filtre === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <div class="tri">Tri : <button data-tri="az" class="${cat.tri === 'az' ? 'on' : ''}">A-Z</button><button data-tri="note" class="${cat.tri === 'note' ? 'on' : ''}">Ma note</button></div>`;
+  const q = norm(cat.q.trim());
+  const autre = autreProfil(profil);
+  let nb = 0;
+  ORDRE_RUB.forEach(r => {
+    const liste = CAT.produits.filter(p => p.rub.includes(r)).map(p => ({ p, d: plat(profil, p.id), a: plat(autre, p.id) })).filter(({ p, d }) => {
+      if (q && !norm(p.nom).includes(q)) return false;
+      if (cat.filtre === 'pasgoute') return !d.goute;
+      if (cat.filtre === 'fav') return d.fav;
+      if (cat.filtre === 'rach') return d.rach;
+      if (cat.filtre === 'stock') return d.stock > 0;
+      return true;
+    });
+    if (!liste.length) return;
+    liste.sort((a, b) => cat.tri === 'note' ? (b.d.note - a.d.note) || a.p.nom.localeCompare(b.p.nom, 'fr') : a.p.nom.localeCompare(b.p.nom, 'fr'));
+    nb += liste.length;
+    h += `<div class="rub"><span class="dot" style="background:${RUBRIQUES[r].coul}"></span>${RUBRIQUES[r].nom} <span class="nb">· ${liste.length}</span></div>`;
+    h += liste.map(({ p, d, a }) => `<div class="row" data-fiche="${p.id}">
+        <div class="n"><div class="nm">${esc(p.nom)}${d.fav ? ' <span class="coeur">♥</span>' : ''}</div>
+        <div class="meta">${metaPlat(d)}${a.note ? `<span>${esc(nomProfil(autre))} <span class="st">★</span>${a.note}</span>` : ''}</div></div>
+        ${d.stock ? `<span class="stq" title="Au congélo">×${d.stock}</span>` : ''}</div>`).join('');
+  });
+  if (!nb) h += `<p class="vide">Aucun plat ne correspond.</p>`;
+  $('#vue').innerHTML = h;
+  if (garder) { const i = $('#cherche'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+
+function totalCommande() {
+  let n = 0;
+  PROFILS.forEach(pr => { for (const id in etat.p[pr.id]) n += etat.p[pr.id][id].cmd || 0; });
+  return n;
+}
+function pas(pr, id, val, champ) {
+  return `<div class="pas"><button data-pas="${champ}" data-pr="${pr}" data-id="${id}" data-d="-1" aria-label="moins">−</button><b class="${val ? '' : 'z'}">${val}</b><button data-pas="${champ}" data-pr="${pr}" data-id="${id}" data-d="1" aria-label="plus">+</button></div>`;
+}
+function vueCommande() {
+  const dans = [], envies = [];
+  let prix = 0, n = 0; const parPers = {};
+  PROFILS.forEach(pr => parPers[pr.id] = 0);
+  CAT.produits.forEach(p => {
+    const ds = PROFILS.map(pr => ({ pr: pr.id, d: plat(pr.id, p.id) }));
+    const q = ds.reduce((s, x) => s + x.d.cmd, 0);
+    if (q) { dans.push({ p, ds }); prix += q * p.prix; n += q; ds.forEach(x => parPers[x.pr] += x.d.cmd); }
+    else if (ds.some(x => x.d.rach)) envies.push({ p, ds });
+  });
+  let h = `<div class="sec">Dans la commande <span>${n} ${n > 1 ? 'plats' : 'plat'}</span></div>`;
+  if (!dans.length) h += `<p class="vide" style="margin:14px 24px">La commande est vide. Ajoute les plats à racheter ci-dessous, ou un plat depuis sa fiche.</p>`;
+  h += dans.map(({ p, ds }) => `<div class="cm"><div class="n" data-fiche="${p.id}"><div class="nm"><span class="dot" style="background:${coul(p)};display:inline-block;margin-right:7px"></span>${esc(p.nom)}</div><div class="meta">${chf(p.prix)} CHF</div></div>
+      <div class="qte">${ds.map(x => `<div class="who">${esc(nomProfil(x.pr))} ${pas(x.pr, p.id, x.d.cmd, 'cmd')}</div>`).join('')}</div></div>`).join('');
+  if (n) h += `<div class="tot"><div class="big">≈ ${chf(prix)} CHF</div>
+      <div>${PROFILS.map(pr => `${esc(pr.nom)} : ${parPers[pr.id]}`).join(' · ')}</div>
+      <div class="note">Prix normaux relevés le ${CAT.releve ? CAT.releve.split('-').reverse().join('.') : '?'}, sans promos ni frais de livraison.</div>
+      <div class="actions"><button class="btn" data-act="recue">Commande reçue</button><button class="btn g" data-act="copier">Copier la liste</button><button class="btn g" data-act="vider">Vider</button></div></div>`;
+  h += `<div class="sec">À racheter, pas encore dans la commande <span>${envies.length}</span></div>`;
+  if (!envies.length) h += `<p class="vide" style="margin:14px 24px">Rien pour l'instant. Dans la fiche d'un plat, mets « À racheter : oui ».</p>`;
+  h += envies.map(({ p, ds }) => {
+    const qui = ds.filter(x => x.d.rach).map(x => x.pr);
+    return `<div class="cm"><div class="n" data-fiche="${p.id}"><div class="nm"><span class="dot" style="background:${coul(p)};display:inline-block;margin-right:7px"></span>${esc(p.nom)}</div><div class="meta">Envie de ${qui.map(nomProfil).map(esc).join(' et ')}</div></div>
+      <button class="btn g" data-ajout="${p.id}" data-qui="${qui.join(',')}">Ajouter</button></div>`;
+  }).join('');
+  $('#vue').innerHTML = h;
+}
+
+// ===========================================================================
+// FICHE D'UN PLAT
+// ===========================================================================
+let ficheId = null, ficheAstuce = false;
+function ouvrirFiche(id, astuce) {
+  ficheId = id; ficheAstuce = !!astuce;
+  dessinerFiche();
+  $('#voile').classList.remove('cache');
+}
+function fermerFiche() {
+  if (!ficheId) return;
+  ficheId = null; $('#voile').classList.add('cache'); afficher();
+}
+function dessinerFiche() {
+  const p = PROD[ficheId]; if (!p) return;
+  const d = plat(profil, p.id), autre = autreProfil(profil), a = plat(autre, p.id);
+  const ta = $('#fiche-com');
+  const enSaisie = ta && document.activeElement === ta;
+  if (enSaisie) {   // ne pas écraser le texte en cours de saisie : on ne redessine que le reste
+    ta.dataset.garde = '1';
+  }
+  const rubs = p.rub.map(r => RUBRIQUES[r].nom).join(', ');
+  const texteAutre = a.note || a.com || a.goute
+    ? `<b>${esc(nomProfil(autre))}</b> ${a.note ? `<span class="st">${etoiles(a.note)}</span>` : (a.goute ? 'l\'a goûté, sans note' : '')}${a.com ? `<div class="q">« ${esc(a.com)} »</div>` : ''}`
+    : `${esc(nomProfil(autre))} ne l'a pas encore goûté.`;
+  const html = `<div class="poignee"></div>
+    <div class="f-titre">${esc(p.nom)}</div>
+    <div class="f-sous"><span class="dot" style="background:${coul(p)}"></span>${esc(rubs)} · ${chf(p.prix)} CHF</div>
+    ${ficheAstuce && !d.note ? `<div class="f-astuce">Tu viens de le manger : une note pendant que c'est frais ?</div>` : ''}
+    <div class="etoiles">${[1, 2, 3, 4, 5].map(i => `<button data-note="${i}" class="${i <= d.note ? 'on' : ''}" aria-label="${i} sur 5">★</button>`).join('')}</div>
+    <div class="bascules">
+      <button data-bascule="goute" class="${d.goute ? 'on' : ''}">${d.goute ? '✓ Goûté' : 'Pas goûté'}</button>
+      <button data-bascule="fav" class="fav ${d.fav ? 'on' : ''}">♥ Favori</button>
+      <button data-bascule="rach" class="${d.rach ? 'on' : ''}">À racheter : ${d.rach ? 'oui' : 'non'}</button>
+    </div>
+    <div class="lignes">
+      <div class="ligne"><div class="l">Au congélo</div>${pas(profil, p.id, d.stock, 'stock')}</div>
+      <div class="ligne"><div class="l">Dans la commande</div>${pas(profil, p.id, d.cmd, 'cmd')}</div>
+      <div class="ligne"><div class="l">Mangé<small>compté avec « J'en mange un »</small></div>${pas(profil, p.id, d.mange, 'mange')}</div>
+    </div>
+    <textarea id="fiche-com" placeholder="Ton avis : goût, piquant, ce que tu changerais…">${esc(d.com)}</textarea>
+    <div class="autre">${texteAutre}</div>
+    <a class="f-lien" href="${esc(CAT.source)}" target="_blank" rel="noopener">Catalogue sur everyfoods.ch ↗</a>`;
+  if (enSaisie) {   // remplacer tout sauf la zone de texte
+    const tmp = document.createElement('div'); tmp.innerHTML = html;
+    tmp.querySelector('#fiche-com').replaceWith(ta);
+    const f = $('#feuille'); [...f.childNodes].forEach(n => { if (n !== ta) n.remove(); });
+    const avant = [...tmp.childNodes]; const i = avant.indexOf(ta);
+    avant.slice(0, i).forEach(n => f.insertBefore(n, ta));
+    avant.slice(i + 1).forEach(n => f.appendChild(n));
+  } else {
+    $('#feuille').innerHTML = html;
+  }
+}
+
+// ===========================================================================
+// ACTIONS
+// ===========================================================================
+let toastTimer = 0, toastAnnuler = null;
+function toast(txt, annuler) {
+  $('#toastTxt').textContent = txt;
+  toastAnnuler = annuler || null;
+  $('#toastBtn').hidden = !annuler;
+  $('#toast').classList.remove('cache');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('#toast').classList.add('cache'); toastAnnuler = null; }, 5000);
+}
+$('#toastBtn').addEventListener('click', () => { if (toastAnnuler) toastAnnuler(); $('#toast').classList.add('cache'); toastAnnuler = null; });
+
+function mange(id) {
+  const avant = plat(profil, id);
+  if (avant.stock < 1) return;
+  maj(profil, id, { stock: avant.stock - 1, mange: avant.mange + 1, goute: true });
+  const reste = avant.stock - 1, p = PROD[id];
+  toast(`${p.nom} : ${reste ? 'il en reste ' + reste : 'plus aucun au congélo'}`, () => { maj(profil, id, { stock: avant.stock, mange: avant.mange, goute: avant.goute }); afficher(); if (ficheId) dessinerFiche(); });
+  afficher();
+  if (!avant.note) ouvrirFiche(id, true);
+}
+
+function boite(html) { $('#boite').innerHTML = html; $('#boiteVoile').classList.remove('cache'); }
+function fermerBoite() { $('#boiteVoile').classList.add('cache'); }
+
+function commandeRecue() {
+  const detail = PROFILS.map(pr => {
+    let n = 0; for (const id in etat.p[pr.id]) n += etat.p[pr.id][id].cmd || 0;
+    return { pr, n };
+  });
+  boite(`<h2>Commande reçue ?</h2>
+    <p>Les plats de la commande passent dans les congélos : ${detail.map(x => `${esc(x.pr.nom)} ${x.n}`).join(', ')}. La commande est ensuite vidée.</p>
+    <div class="actions"><button class="btn" data-act="recueOk">Oui, ranger au congélo</button><button class="btn g" data-act="fermerBoite">Pas encore</button></div>`);
+}
+function commandeRecueOk() {
+  PROFILS.forEach(pr => {
+    for (const id in etat.p[pr.id]) {
+      const d = etat.p[pr.id][id];
+      if (d.cmd > 0) maj(pr.id, id, { stock: d.stock + d.cmd, cmd: 0 });
+    }
+  });
+  fermerBoite(); vue = 'congelo'; ecrire(K.vue, vue); afficher();
+  toast('Commande rangée au congélo.');
+}
+function viderCommande() {
+  boite(`<h2>Vider la commande ?</h2><p>Les quantités de la commande repassent à zéro pour vous deux. Les stocks et les envies « à racheter » ne changent pas.</p>
+    <div class="actions"><button class="btn" data-act="viderOk">Vider</button><button class="btn g" data-act="fermerBoite">Annuler</button></div>`);
+}
+function copierListe() {
+  const lignes = [];
+  CAT.produits.forEach(p => {
+    const q = PROFILS.reduce((s, pr) => s + plat(pr.id, p.id).cmd, 0);
+    if (q) lignes.push(`${q}× ${p.nom}`);
+  });
+  const txt = lignes.join('\n');
+  const ok = () => toast('Liste copiée.');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, () => montrerTexte(txt));
+  else montrerTexte(txt);
+}
+function montrerTexte(txt) {
+  boite(`<h2>La liste</h2><textarea readonly style="min-height:160px">${esc(txt)}</textarea><div class="actions"><button class="btn g" data-act="fermerBoite">Fermer</button></div>`);
+}
+
+function choisirProfil(id) { profil = id; ecrire(K.profil, id); fermerBoite(); afficher(); if (ficheId) dessinerFiche(); }
+
+// Clics : un seul écouteur
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button,[data-fiche],a');
+  if (!t) return;
+  if (t.dataset.p) return choisirProfil(t.dataset.p);
+  if (t.dataset.v) { vue = t.dataset.v; ecrire(K.vue, vue); afficher(); window.scrollTo(0, 0); return; }
+  if (t.dataset.mange) { e.stopPropagation(); return mange(t.dataset.mange); }
+  if (t.dataset.pas) {
+    const pr = t.dataset.pr, id = t.dataset.id, ch = t.dataset.pas;
+    const d = plat(pr, id), v = Math.max(0, Math.min(999, d[ch] + (+t.dataset.d)));
+    if (v !== d[ch]) { const c = {}; c[ch] = v; if (ch === 'mange' && v > 0) c.goute = true; maj(pr, id, c); }
+    if (ficheId) dessinerFiche(); afficher(); return;
+  }
+  if (t.dataset.note && ficheId) {
+    const d = plat(profil, ficheId), n = +t.dataset.note;
+    maj(profil, ficheId, { note: d.note === n ? 0 : n, goute: true });
+    dessinerFiche(); afficher(); return;
+  }
+  if (t.dataset.bascule && ficheId) {
+    const k = t.dataset.bascule, d = plat(profil, ficheId), c = {}; c[k] = !d[k];
+    if (k === 'goute' && d.goute && d.note) c.note = 0;   // « pas goûté » efface la note
+    maj(profil, ficheId, c); dessinerFiche(); afficher(); return;
+  }
+  if (t.dataset.filtre) { cat.filtre = t.dataset.filtre; ecrire(K.cat, { filtre: cat.filtre, tri: cat.tri }); afficher(); return; }
+  if (t.dataset.tri) { cat.tri = t.dataset.tri; ecrire(K.cat, { filtre: cat.filtre, tri: cat.tri }); afficher(); return; }
+  if (t.dataset.ajout) {
+    t.dataset.qui.split(',').forEach(pr => { const d = plat(pr, t.dataset.ajout); maj(pr, t.dataset.ajout, { cmd: d.cmd + 1 }); });
+    afficher(); return;
+  }
+  const act = t.dataset.act;
+  if (act === 'allerCommande') { vue = 'commande'; ecrire(K.vue, vue); afficher(); window.scrollTo(0, 0); return; }
+  if (act === 'recue') return commandeRecue();
+  if (act === 'recueOk') return commandeRecueOk();
+  if (act === 'vider') return viderCommande();
+  if (act === 'viderOk') {
+    PROFILS.forEach(pr => { for (const id in etat.p[pr.id]) if (etat.p[pr.id][id].cmd) maj(pr.id, id, { cmd: 0 }); });
+    fermerBoite(); afficher(); return;
+  }
+  if (act === 'copier') return copierListe();
+  if (act === 'fermerBoite') return fermerBoite();
+  if (t.dataset.fiche && t.tagName !== 'BUTTON') return ouvrirFiche(t.dataset.fiche);
+});
+
+// Fermer la fiche en touchant ailleurs
+document.addEventListener('pointerdown', (e) => {
+  if (ficheId && e.target === $('#voile')) { e.preventDefault(); fermerFiche(); }
+  else if (!$('#boiteVoile').classList.contains('cache') && e.target === $('#boiteVoile') && profil) fermerBoite();
+}, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#boiteVoile').classList.contains('cache') && profil) fermerBoite(); else fermerFiche(); } });
+
+// Commentaire : enregistré pendant la frappe
+let comTimer = 0;
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'cherche') { cat.q = e.target.value; vueCatalogue(); return; }
+  if (e.target.id === 'fiche-com' && ficheId) {
+    const id = ficheId, val = e.target.value.slice(0, 2000);
+    clearTimeout(comTimer);
+    comTimer = setTimeout(() => { maj(profil, id, { com: val }); }, 500);
+  }
+});
+document.addEventListener('focusout', (e) => {
+  if (e.target.id === 'fiche-com' && ficheId) {
+    clearTimeout(comTimer);
+    const val = e.target.value.slice(0, 2000);
+    if (val !== plat(profil, ficheId).com) maj(profil, ficheId, { com: val });
+  }
+});
+
+// ===========================================================================
+// SYNCHRO : un seul état partagé sur sypia.net, plat par plat, le plus récent gagne
+// ===========================================================================
+let syn = lire(K.synchro, {}) || {};
+let synTimer = 0, synOccupe = false, synEncore = false;
+function etatSynchro(st) { $('#sy').dataset.st = st; $('#sy').title = { ok: 'Synchronisé', busy: 'Synchro en cours', err: 'Serveur injoignable : les changements partiront plus tard' }[st] || 'Synchro'; }
+function synchroBientot() { clearTimeout(synTimer); synTimer = setTimeout(synchroMaintenant, 1200); }
+async function synchroMaintenant() {
+  if (synOccupe) { synEncore = true; return; }
+  synOccupe = true; clearTimeout(synTimer); etatSynchro('busy');
+  try {
+    const r = await fetch(SYNC_URL, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(etat) });
+    if (!r.ok) throw new Error('http ' + r.status);
+    appliquerDistant(await r.json());
+    syn.last = Date.now(); ecrire(K.synchro, syn); etatSynchro('ok');
+  } catch (e) { etatSynchro('err'); }
+  synOccupe = false;
+  if (synEncore) { synEncore = false; synchroMaintenant(); }
+}
+function appliquerDistant(s) {
+  if (!s || !s.p) return;
+  let change = false;
+  PROFILS.forEach(pr => {
+    const dist = s.p[pr.id] || {};
+    for (const id in dist) {
+      const d = dist[id], cur = etat.p[pr.id][id];
+      if (d && typeof d === 'object' && (!cur || (+d.t || 0) > (+cur.t || 0))) { etat.p[pr.id][id] = d; change = true; }
+    }
+  });
+  if (change) {
+    ecrire(K.etat, etat);
+    if (document.activeElement && document.activeElement.id === 'cherche') vueCatalogue(); else afficher();
+    if (ficheId) dessinerFiche();
+  }
+}
+
+// ===========================================================================
+// VERSION : recharger quand une nouvelle version est en ligne
+// ===========================================================================
+const VERSION = (document.querySelector('meta[name="everyfoods-version"]') || {}).content || 'dev';
+async function verifierVersion() {
+  if (VERSION === 'dev') return;
+  try {
+    const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
+    const v = (await r.text()).trim();
+    if (r.ok && v && v !== VERSION && !(ficheId && document.activeElement && document.activeElement.id === 'fiche-com')) location.reload();
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { verifierVersion(); synchroMaintenant(); } });
+setInterval(() => { if (document.visibilityState === 'visible') synchroMaintenant(); }, 20000);
+
+// ===========================================================================
+// DÉMARRAGE
+// ===========================================================================
+$('#pied').textContent = (document.querySelector('meta[name="everyfoods-pied"]') || {}).content || '';
+afficher();
+if (!profil) {
+  boite(`<h2>C'est qui ?</h2><p>Choisis ton profil sur cet appareil. Tu peux changer à tout moment en haut à droite.</p>
+    <div class="choix">${PROFILS.map(p => `<button data-p="${p.id}">${esc(p.nom)}</button>`).join('')}</div>`);
+}
+synchroMaintenant();
+window.__ef = { etat: () => etat, ouvrirFiche, afficher };
+})();
+</script>
+</body>
+</html>

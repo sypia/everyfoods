@@ -1,0 +1,85 @@
+Pates & nouilles | Pumpkin Mac ‘no’ Cheese | 11,95
+Pates & nouilles | Pumpkin Rigatoni | 11,95
+Pates & nouilles | Lemon Cashew Pasta | 12,95
+Pates & nouilles | Pearl Pasta Salad | 11,95
+Pates & nouilles | Red Pesto Gnocchi | 11,95
+Pates & nouilles | Creamy Paprika Pasta | 12,95
+Pates & nouilles | Paprika Thai Ragout | 12,95
+Pates & nouilles | Peanut Noodles | 11,95
+Pates & nouilles | Lemongrass Thai Ragout | 12,95
+Pates & nouilles | Lemon Zucchini Gnocchi | 11,95
+Pates & nouilles | Pasta Rustica | 11,95
+Pates & nouilles | Mushroom Gnocchi | 11,95
+Pates & nouilles | Spätzle Goulash | 12,95
+Pates & nouilles | Ramen Noodles | 11,95
+Pates & nouilles | Teriyaki Wok | 12,95
+Pates & nouilles | Mushroom Spätzle | 11,95
+Pates & nouilles | Bami Goreng | 12,95
+Pates & nouilles | Pasta Arrabbiata | 11,95
+Pates & nouilles | Coco Curry Pasta | 11,95
+Pates & nouilles | Brilliant Bolognese | 11,95
+Pates & nouilles | Peas & Love | 11,95
+Pates & nouilles | Green Curry Noodles | 11,95
+Pates & nouilles | Garden Gnocchi | 11,95
+Pates & nouilles | Edamame Zen | 11,95
+Currys, dals et mijotée | Miso Carrot Dal | 11,95
+Currys, dals et mijotée | Rustic Miso Stew | 12,95
+Currys, dals et mijotée | Levantine Chickpea Stew | 12,95
+Currys, dals et mijotée | Green Thai Curry | 11,95
+Currys, dals et mijotée | Creamy Peanut Curry | 12,95
+Currys, dals et mijotée | Japanese Sweet Curry | 12,95
+Currys, dals et mijotée | Smoky Lentil Stew | 12,95
+Currys, dals et mijotée | Creamy Mango Curry | 11,95
+Currys, dals et mijotée | Better Butter Chicken | 12,95
+Currys, dals et mijotée | Tikka Masala | 12,95
+Currys, dals et mijotée | Red Curry | 12,95
+Currys, dals et mijotée | Golden Curry | 11,95
+Currys, dals et mijotée | Dal Delight | 11,95
+Nos bowls signature | Mushroom Risotto | 11,95
+Nos bowls signature | Tuscan Minestrone | 11,95
+Nos bowls signature | Turkish Lentil Soup | 11,95
+Nos bowls signature | Pumpkin Zucchini Risotto | 11,95
+Nos bowls signature | Korean Fried Rice | 12,95
+Nos bowls signature | Clean Green Bowl | 11,95
+Nos bowls signature | Balsamic Tomato Pan | 11,95
+Nos bowls signature | Green Boost | 11,95
+Nos bowls signature | Spiced Peanut Couscous | 11,95
+Nos bowls signature | Chimichurri Glow | 12,95
+Nos bowls signature | Sesame Quinoa Salad | 11,95
+Nos bowls signature | Crunchy Beetroot Salad | 11,95
+Nos bowls signature | Sesame Fried Rice | 11,95
+Nos bowls signature | Smoky Lentil Stew | 12,95
+Nos bowls signature | Farmhouse Ratatouille | 11,95
+Nos bowls signature | Nasi Goreng | 12,95
+Nos bowls signature | Umami Rice | 12,95
+Nos bowls signature | Paella Del Sol | 12,95
+Nos bowls signature | Golden Glow Bowl | 11,95
+Nos bowls signature | Chili sin Carne | 12,95
+Nos bowls signature | Potato Panorama | 11,95
+Nos bowls signature | Green Forest Bowl | 11,95
+Nos bowls signature | Naked Taco | 11,95
+Nos bowls signature | Creamy Fricassée | 12,95
+Petit-déjeuner | Ginger Ritual Cubes | 25,95
+Petit-déjeuner | Berry Ritual Cubes | 25,95
+Petit-déjeuner | Turmeric Ritual Cubes | 25,95
+Petit-déjeuner | Herbal Ritual Cubes | 25,95
+Petit-déjeuner | Rainbow Collection | 29,75
+Petit-déjeuner | Pitaya Mango Trio | 17,95
+Petit-déjeuner | Daily Greens Trio | 17,95
+Petit-déjeuner | Spirulina Glow Trio | 17,95
+Petit-déjeuner | Mango Tango Trio | 17,95
+Petit-déjeuner | Triple Berry Trio | 17,95
+Petit-déjeuner | Red Berry Porridge | 19,95
+Petit-déjeuner | Apple Cinnamon Porridge | 17,95
+Petit-déjeuner | Vanilla Hazelnut Müsli | 17,95
+Petit-déjeuner | Pistachio Pecan Granola | 19,95
+Snacks sucrés | Raw Cake Bites | 26,95
+Snacks sucrés | Lemon Cake Ball | 3,30
+Snacks sucrés | Swedish Cinnamon Bun Ball | 3,30
+Snacks sucrés | Swedish Chocolate Ball | 3,30
+Snacks sucrés | Raspberry Crumble | 3,75
+Snacks sucrés | Blueberry White Chocolate Crumble | 3,75
+Snacks sucrés | Apple Crumble | 3,75
+Nos toppings | Boonian Crumbles Protein | 3,95
+Nos toppings | Planted.Pulled Protein | 3,95
+Nos toppings | Chili Crisp Oil | 13,95
