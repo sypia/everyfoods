@@ -1,0 +1,84 @@
+Coco Curry Pasta | https://everyfoods.ch/fr/products/coco-curry-pasta | 4.4 | 234
+Tikka Masala | https://everyfoods.ch/fr/products/tikka-masala-bowl | 4.6 | 634
+Peas & Love | https://everyfoods.ch/fr/products/peas-love | 4.6 | 766
+Umami Rice | https://everyfoods.ch/fr/products/umami-rice | 4.3 | 239
+Red Curry | https://everyfoods.ch/fr/products/red-curry | 4.5 | 258
+Bami Goreng | https://everyfoods.ch/fr/products/bami-goreng-bowl | 4.5 | 638
+Pasta Arrabbiata | https://everyfoods.ch/fr/products/pasta-arrabbiata | 4.3 | 240
+Brilliant Bolognese | https://everyfoods.ch/fr/products/brilliant-bolognese | 4.6 | 772
+Pumpkin Mac ‘no’ Cheese | https://everyfoods.ch/fr/products/pumpkin-mac-no-cheese |  | 0
+Pumpkin Rigatoni | https://everyfoods.ch/fr/products/pumpkin-rigatoni | 4.6 | 817
+Lemon Cashew Pasta | https://everyfoods.ch/fr/products/lemon-cashew-pasta | 3.9 | 21
+Pearl Pasta Salad | https://everyfoods.ch/fr/products/pearl-pasta-salad | 4.4 | 15
+Red Pesto Gnocchi | https://everyfoods.ch/fr/products/red-pesto-gnocchi | 3.7 | 25
+Creamy Paprika Pasta | https://everyfoods.ch/fr/products/creamy-paprika-pasta | 4.2 | 31
+Paprika Thai Ragout | https://everyfoods.ch/fr/products/paprika-thai-ragout | 4.5 | 20
+Peanut Noodles | https://everyfoods.ch/fr/products/peanut-noodles | 4.1 | 56
+Lemongrass Thai Ragout | https://everyfoods.ch/fr/products/lemongrass-thai-ragout | 4.4 | 52
+Lemon Zucchini Gnocchi | https://everyfoods.ch/fr/products/lemon-zucchini-gnocchi | 3.8 | 30
+Pasta Rustica | https://everyfoods.ch/fr/products/pasta-rustica | 4.1 | 29
+Mushroom Gnocchi | https://everyfoods.ch/fr/products/mushroom-gnocchi | 4.3 | 45
+Spätzle Goulash | https://everyfoods.ch/fr/products/spatzle-goulash | 4.2 | 44
+Ramen Noodles | https://everyfoods.ch/fr/products/ramen-noodles | 3.9 | 246
+Teriyaki Wok | https://everyfoods.ch/fr/products/teriyaki-wok | 4.0 | 68
+Mushroom Spätzle | https://everyfoods.ch/fr/products/mushroom-spatzle | 4.0 | 223
+Green Curry Noodles | https://everyfoods.ch/fr/products/green-curry-noodles | 4.5 | 272
+Garden Gnocchi | https://everyfoods.ch/fr/products/garden-gnocchi | 4.6 | 320
+Edamame Zen | https://everyfoods.ch/fr/products/edamame-zen | 3.6 | 150
+Miso Carrot Dal | https://everyfoods.ch/fr/products/miso-carrot-dal |  | 0
+Rustic Miso Stew | https://everyfoods.ch/fr/products/rustic-miso-stew | 3.6 | 7
+Levantine Chickpea Stew | https://everyfoods.ch/fr/products/levantine-chickpea-stew | 4.0 | 3
+Green Thai Curry | https://everyfoods.ch/fr/products/green-thai-curry | 3.0 | 5
+Creamy Peanut Curry | https://everyfoods.ch/fr/products/creamy-peanut-curry | 4.9 | 15
+Japanese Sweet Curry | https://everyfoods.ch/fr/products/japanese-sweet-curry | 4.1 | 26
+Smoky Lentil Stew | https://everyfoods.ch/fr/products/smoky-lentil-stew | 4.7 | 22
+Creamy Mango Curry | https://everyfoods.ch/fr/products/creamy-mango-curry | 3.7 | 27
+Better Butter Chicken | https://everyfoods.ch/fr/products/better-butter-chicken | 4.4 | 126
+Golden Curry | https://everyfoods.ch/fr/products/golden-curry-bowl | 4.6 | 819
+Dal Delight | https://everyfoods.ch/fr/products/dal-delight-bowl | 4.6 | 668
+Mushroom Risotto | https://everyfoods.ch/fr/products/mushroom-risotto |  | 0
+Tuscan Minestrone | https://everyfoods.ch/fr/products/tuscan-minestrone |  | 0
+Turkish Lentil Soup | https://everyfoods.ch/fr/products/turkish-lentil-soup | 5.0 | 4
+Pumpkin Zucchini Risotto | https://everyfoods.ch/fr/products/pumpkin-zucchini-risotto | 4.4 | 389
+Korean Fried Rice | https://everyfoods.ch/fr/products/korean-fried-rice | 2.7 | 6
+Clean Green Bowl | https://everyfoods.ch/fr/products/clean-green-bowl | 4.3 | 9
+Balsamic Tomato Pan | https://everyfoods.ch/fr/products/balsamic-tomato-pan | 4.1 | 8
+Green Boost | https://everyfoods.ch/fr/products/green-boost-bowl | 4.2 | 494
+Spiced Peanut Couscous | https://everyfoods.ch/fr/products/spiced-peanut-couscous | 3.4 | 11
+Chimichurri Glow | https://everyfoods.ch/fr/products/chimichurri-glow | 4.2 | 13
+Sesame Quinoa Salad | https://everyfoods.ch/fr/products/sesame-quinoa-salad | 3.8 | 13
+Crunchy Beetroot Salad | https://everyfoods.ch/fr/products/crunchy-beetroot-salad | 4.5 | 11
+Sesame Fried Rice | https://everyfoods.ch/fr/products/sesame-fried-rice | 4.0 | 27
+Farmhouse Ratatouille | https://everyfoods.ch/fr/products/farmhouse-ratatouille | 4.4 | 199
+Nasi Goreng | https://everyfoods.ch/fr/products/nasi-goreng | 4.2 | 52
+Paella Del Sol | https://everyfoods.ch/fr/products/paella-del-sol | 4.2 | 55
+Golden Glow Bowl | https://everyfoods.ch/fr/products/golden-glow-bowl | 4.4 | 78
+Chili sin Carne | https://everyfoods.ch/fr/products/chili-sin-carne | 4.4 | 124
+Potato Panorama | https://everyfoods.ch/fr/products/potato-panorama | 4.2 | 166
+Green Forest Bowl | https://everyfoods.ch/fr/products/forest-green-bowl | 4.4 | 587
+Naked Taco | https://everyfoods.ch/fr/products/naked-taco | 4.6 | 349
+Creamy Fricassée | https://everyfoods.ch/fr/products/creamy-fricassee | 4.0 | 24
+Ginger Ritual Cubes | https://everyfoods.ch/fr/products/ginger-ritual-cubes | 5.0 | 3
+Berry Ritual Cubes | https://everyfoods.ch/fr/products/berry-ritual-cubes | 5.0 | 2
+Turmeric Ritual Cubes | https://everyfoods.ch/fr/products/turmeric-ritual-cubes | 5.0 | 2
+Herbal Ritual Cubes | https://everyfoods.ch/fr/products/herbal-ritual-cubes | 5.0 | 3
+Rainbow Collection | https://everyfoods.ch/fr/products/rainbow-collection |  | 0
+Pitaya Mango Trio | https://everyfoods.ch/fr/products/pitaya-mango-trio |  | 0
+Daily Greens Trio | https://everyfoods.ch/fr/products/daily-greens-trio |  | 0
+Spirulina Glow Trio | https://everyfoods.ch/fr/products/spirulina-glow-trio |  | 0
+Mango Tango Trio | https://everyfoods.ch/fr/products/mango-tango-trio |  | 0
+Triple Berry Trio | https://everyfoods.ch/fr/products/triple-berry-trio |  | 0
+Red Berry Porridge | https://everyfoods.ch/fr/products/red-berry-porridge | 4.0 | 5
+Apple Cinnamon Porridge | https://everyfoods.ch/fr/products/apple-cinnamon-porridge | 4.3 | 6
+Vanilla Hazelnut Müsli | https://everyfoods.ch/fr/products/vanilla-hazelnut-muesli | 4.8 | 5
+Pistachio Pecan Granola | https://everyfoods.ch/fr/products/pistachio-pecan-granola | 4.3 | 6
+Raw Cake Bites | https://everyfoods.ch/fr/products/raw-cakes-9-bites-box | 4.2 | 10
+Lemon Cake Ball | https://everyfoods.ch/fr/products/lemon-cake-ball | 5.0 | 2
+Swedish Cinnamon Bun Ball | https://everyfoods.ch/fr/products/swedish-cinnamon-bun-ball | 5.0 | 1
+Swedish Chocolate Ball | https://everyfoods.ch/fr/products/swedish-chocolate-ball | 5.0 | 2
+Raspberry Crumble | https://everyfoods.ch/fr/products/raspberry-crumble | 5.0 | 1
+Blueberry White Chocolate Crumble | https://everyfoods.ch/fr/products/blueberry-white-chocolate-crumble | 5.0 | 1
+Apple Crumble | https://everyfoods.ch/fr/products/apple-crumble | 5.0 | 1
+Boonian Crumbles Protein | https://everyfoods.ch/fr/products/boonian-crumble-protein | 4.3 | 9
+Planted.Pulled Protein | https://everyfoods.ch/fr/products/planted-pulled-protein | 4.8 | 6
+Chili Crisp Oil | https://everyfoods.ch/fr/products/chili-crisp-oil | 4.3 | 9

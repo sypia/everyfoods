@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="everyfoods-version" content="20261201140609">
-<meta name="everyfoods-pied" content="bêta 1.3 · 01.12.26">
+<meta name="everyfoods-version" content="20261201142155">
+<meta name="everyfoods-pied" content="bêta 1.4 · 01.12.26">
 <meta name="theme-color" content="#fbfaf7">
 <title>every · nous</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -136,6 +136,26 @@ textarea{width:100%;margin-top:14px;min-height:84px;font-size:16px;padding:10px 
 .vg .nbq{position:absolute;right:3px;bottom:3px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .f-photo{width:calc(100% + 36px);margin:-2px -18px 14px;height:220px;overflow:hidden;background:var(--creme)}
 .f-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.tri{align-items:center}
+.tri .esp{flex:1}
+.aff{display:flex;background:var(--creme);border-radius:10px;padding:2px;margin-left:8px}
+.aff button{width:32px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8a8577}
+.aff button svg{width:17px;height:17px}
+.aff button.on{background:#fff;color:var(--encre);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 16px 4px}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;min-width:0}
+.carte .ph{position:relative;aspect-ratio:1/1}
+.carte .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.carte .ph .nbq{position:absolute;right:8px;top:8px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.carte .ph .cr{position:absolute;left:8px;top:7px;font-size:18px;color:var(--orange);text-shadow:0 0 3px #fff,0 0 6px #fff}
+.carte .tx{padding:9px 10px 11px;display:flex;flex-direction:column;gap:4px}
+.carte .nm{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.carte .meta{margin-top:0}
+.ev{color:var(--doux);white-space:nowrap}
+.ev b{font-weight:600;color:#6b6555}
+.f-every{margin-top:14px;padding:11px 13px;border-radius:14px;border:1px solid var(--trait);background:#fff;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.f-every .l small{display:block;color:var(--doux);font-size:12px;margin-top:2px}
+.f-every a{font-size:13px;font-weight:600;color:var(--orange);text-decoration:none;white-space:nowrap}
 .pied{text-align:center;font-size:11px;color:#b3ad9f;margin:26px 0 8px}
 </style>
 </head>
@@ -161,7 +181,7 @@ textarea{width:100%;margin-top:14px;min-height:84px;font-size:16px;padding:10px 
 <div class="voile centre cache" id="boiteVoile"><div class="boite" id="boite" role="dialog" aria-modal="true"></div></div>
 <div class="toast cache" id="toast" aria-live="polite"><span id="toastTxt"></span><button id="toastBtn">Annuler</button></div>
 
-<script src="donnees/catalogue.js?v=20261201140609"></script>
+<script src="donnees/catalogue.js?v=20261201142155"></script>
 <script>
 (function () {
 'use strict';
@@ -198,7 +218,10 @@ let profil = lire(K.profil, null);
 if (!PROFILS.some(p => p.id === profil)) profil = null;
 let vue = lire(K.vue, 'congelo');
 if (!['congelo', 'catalogue', 'commande'].includes(vue)) vue = 'congelo';
-let cat = Object.assign({ q: '', filtre: 'tout', tri: 'az' }, lire(K.cat, {}));
+let cat = Object.assign({ q: '', filtre: 'tout', tri: 'az', aff: 'liste' }, lire(K.cat, {}));
+if (!['az', 'note', 'every'].includes(cat.tri)) cat.tri = 'az';
+if (!['liste', 'grille'].includes(cat.aff)) cat.aff = 'liste';
+const sauverCat = () => ecrire(K.cat, { filtre: cat.filtre, tri: cat.tri, aff: cat.aff });
 cat.q = '';
 
 const VIDE = { note: 0, com: '', goute: false, fav: false, rach: false, stock: 0, mange: 0, cmd: 0, t: 0 };
@@ -223,6 +246,8 @@ const coul = (p) => RUBRIQUES[p.rub[0]].coul;
 // Vignette : photo Every (chargée depuis leurs serveurs) sur un fond de la couleur de la rubrique.
 // Si la photo ne charge pas, il reste le carré de couleur.
 const vignette = (p, taille, nb) => `<div class="vg" style="width:${taille}px;height:${taille}px;background:${coul(p)}">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${nb ? `<span class="nbq" style="background:${coul(p)}">${nb}</span>` : ''}</div>`;
+const virg = (x) => String(x).replace('.', ',');
+const noteEvery = (p) => p.noteEvery ? `<span class="ev" title="Note moyenne des clients Every">Every <b>${virg(p.noteEvery.toFixed(1))}</b> <span class="st">★</span> (${p.avis})</span>` : '';
 const chf = (x) => x.toFixed(2).replace('.', ',');
 const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function metaPlat(d, avecStock) {
@@ -271,7 +296,12 @@ function vueCatalogue() {
   const garder = document.activeElement && document.activeElement.id === 'cherche';
   let h = `<div class="outils"><input id="cherche" class="cherche" type="search" placeholder="Chercher un plat" value="${esc(cat.q)}" autocomplete="off">
     <div class="chips">${FILTRES.map(([k, l]) => `<button data-filtre="${k}" class="${cat.filtre === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-    <div class="tri">Tri : <button data-tri="az" class="${cat.tri === 'az' ? 'on' : ''}">A-Z</button><button data-tri="note" class="${cat.tri === 'note' ? 'on' : ''}">Ma note</button></div>`;
+    <div class="tri">Tri : <button data-tri="az" class="${cat.tri === 'az' ? 'on' : ''}">A-Z</button><button data-tri="note" class="${cat.tri === 'note' ? 'on' : ''}">Ma note</button><button data-tri="every" class="${cat.tri === 'every' ? 'on' : ''}">Note Every</button>
+      <span class="esp"></span>
+      <div class="aff" role="group" aria-label="Affichage">
+        <button data-aff="liste" class="${cat.aff === 'liste' ? 'on' : ''}" aria-label="Liste"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="3.5" width="4" height="4" rx="1"/><rect x="8" y="4.5" width="10" height="2" rx="1"/><rect x="2" y="12.5" width="4" height="4" rx="1"/><rect x="8" y="13.5" width="10" height="2" rx="1"/></svg></button>
+        <button data-aff="grille" class="${cat.aff === 'grille' ? 'on' : ''}" aria-label="Grandes photos"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg></button>
+      </div></div>`;
   const q = norm(cat.q.trim());
   const autre = autreProfil(profil);
   let nb = 0;
@@ -285,13 +315,26 @@ function vueCatalogue() {
       return true;
     });
     if (!liste.length) return;
-    liste.sort((a, b) => cat.tri === 'note' ? (b.d.note - a.d.note) || a.p.nom.localeCompare(b.p.nom, 'fr') : a.p.nom.localeCompare(b.p.nom, 'fr'));
+    const az = (a, b) => a.p.nom.localeCompare(b.p.nom, 'fr');
+    liste.sort((a, b) => cat.tri === 'note' ? (b.d.note - a.d.note) || az(a, b)
+      : cat.tri === 'every' ? ((b.p.noteEvery || 0) - (a.p.noteEvery || 0)) || ((b.p.avis || 0) - (a.p.avis || 0)) || az(a, b)
+      : az(a, b));
     nb += liste.length;
     h += `<div class="rub"><span class="dot" style="background:${RUBRIQUES[r].coul}"></span>${RUBRIQUES[r].nom} <span class="nb">· ${liste.length}</span></div>`;
-    h += liste.map(({ p, d, a }) => `<div class="row" data-fiche="${p.id}">
+    const noteAutre = (a) => a.note ? `<span>${esc(nomProfil(autre))} <span class="st">★</span>${a.note}</span>` : '';
+    if (cat.aff === 'grille') {
+      h += `<div class="grille">` + liste.map(({ p, d, a }) => `<div class="carte" data-fiche="${p.id}">
+          <div class="ph" style="background:${coul(p)}">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
+            ${d.fav ? '<span class="cr">♥</span>' : ''}${d.stock ? `<span class="nbq" style="background:${coul(p)}" title="Au congélo">${d.stock}</span>` : ''}</div>
+          <div class="tx"><div class="nm">${esc(p.nom)}</div>
+            <div class="meta">${metaPlat(d)}${noteAutre(a)}</div>
+            <div class="meta">${noteEvery(p) || '<span class="ev">Every : pas encore d\'avis</span>'}</div></div></div>`).join('') + `</div>`;
+    } else {
+      h += liste.map(({ p, d, a }) => `<div class="row" data-fiche="${p.id}">
         ${vignette(p, 48)}<div class="n"><div class="nm">${esc(p.nom)}${d.fav ? ' <span class="coeur">♥</span>' : ''}</div>
-        <div class="meta">${metaPlat(d)}${a.note ? `<span>${esc(nomProfil(autre))} <span class="st">★</span>${a.note}</span>` : ''}</div></div>
+        <div class="meta">${metaPlat(d)}${noteAutre(a)}${noteEvery(p)}</div></div>
         ${d.stock ? `<span class="stq" title="Au congélo">×${d.stock}</span>` : ''}</div>`).join('');
+    }
   });
   if (!nb) h += `<p class="vide">Aucun plat ne correspond.</p>`;
   $('#vue').innerHTML = h;
@@ -377,7 +420,10 @@ function dessinerFiche() {
     </div>
     <textarea id="fiche-com" placeholder="Ton avis : goût, piquant, ce que tu changerais…">${esc(d.com)}</textarea>
     <div class="autre">${texteAutre}</div>
-    <a class="f-lien" href="${esc(CAT.source)}" target="_blank" rel="noopener">Catalogue sur everyfoods.ch ↗</a>`;
+    <div class="f-every"><div class="l">${p.noteEvery
+      ? `Clients Every : <span class="st">${etoiles(Math.round(p.noteEvery))}</span> <b>${virg(p.noteEvery.toFixed(1))}</b> sur 5<small>${p.avis} avis · relevé le ${(CAT.releveAvis || CAT.releve).split('-').reverse().join('.')}</small>`
+      : `Clients Every : pas encore d'avis`}</div>
+      <a href="${esc(p.page || CAT.source)}" target="_blank" rel="noopener">${p.page ? 'Lire les avis ↗' : 'everyfoods.ch ↗'}</a></div>`;
   if (enSaisie) {   // remplacer tout sauf la zone de texte
     const tmp = document.createElement('div'); tmp.innerHTML = html;
     tmp.querySelector('#fiche-com').replaceWith(ta);
@@ -480,8 +526,9 @@ document.addEventListener('click', (e) => {
     if (k === 'goute' && d.goute && d.note) c.note = 0;   // « pas goûté » efface la note
     maj(profil, ficheId, c); dessinerFiche(); afficher(); return;
   }
-  if (t.dataset.filtre) { cat.filtre = t.dataset.filtre; ecrire(K.cat, { filtre: cat.filtre, tri: cat.tri }); afficher(); return; }
-  if (t.dataset.tri) { cat.tri = t.dataset.tri; ecrire(K.cat, { filtre: cat.filtre, tri: cat.tri }); afficher(); return; }
+  if (t.dataset.filtre) { cat.filtre = t.dataset.filtre; sauverCat(); afficher(); return; }
+  if (t.dataset.tri) { cat.tri = t.dataset.tri; sauverCat(); afficher(); return; }
+  if (t.dataset.aff) { cat.aff = t.dataset.aff; sauverCat(); afficher(); return; }
   if (t.dataset.ajout) {
     t.dataset.qui.split(',').forEach(pr => { const d = plat(pr, t.dataset.ajout); maj(pr, t.dataset.ajout, { cmd: d.cmd + 1 }); });
     afficher(); return;
