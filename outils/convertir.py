@@ -29,6 +29,22 @@ RUBRIQUES = {   # nom sur le site -> identifiant stable (couleurs et ordre index
     'Nos toppings': 'toppings',
 }
 
+def type_produit(p):
+    """Type pour le filtre du site (pas une catégorie Every) :
+    plats = rubriques pâtes, currys et bowls ; dans « Petit-déjeuner », les « Trio » et la Rainbow Collection sont
+    des smoothies (page produit : « trois de nos smoothies »), les « Ritual Cubes » des shots, le reste du petit-déj ;
+    « Snacks sucrés » = desserts ; « Toppings » = toppings."""
+    r = p['rub'][0]
+    if r in ('pates', 'currys', 'bowls'):
+        return 'plat'
+    if r == 'dej':
+        if 'Trio' in p['nom'] or p['nom'] == 'Rainbow Collection':
+            return 'smoothie'
+        if 'Ritual Cubes' in p['nom']:
+            return 'shot'
+        return 'petitdej'
+    return {'snacks': 'dessert', 'toppings': 'topping'}[r]
+
 def propre(nom):
     return nom.replace('‘', "'").replace('’', "'").strip()
 
@@ -102,6 +118,9 @@ def main():
             assert slug(nom) in produits, f'ingrédients : produit inconnu « {nom} »'
             produits[slug(nom)]['ingr'] = texte.strip()
 
+    for p in produits.values():
+        p['type'] = type_produit(p)
+
     def date(ch):
         m = re.search(r'(\d{4}-\d{2}-\d{2})', os.path.basename(ch or ''))
         return m.group(1) if m else ''
@@ -122,6 +141,8 @@ def main():
     print(len(ordre), 'produits ·', len(ordre) - len(manque('photo')), 'photos ·',
           len(ordre) - len(manque('noteEvery')), 'notes Every ·', len(ordre) - len(manque('page')), 'pages produit ·',
           len(ordre) - len(manque('ingr')), 'listes d\'ingrédients ·', len(ordre) - len(manque('desc')), 'descriptions')
+    from collections import Counter
+    print('types :', dict(Counter(p['type'] for p in produits.values())))
     if manque('page'):
         print('Sans page produit :', ', '.join(manque('page')))
 

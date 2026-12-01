@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="everyfoods-version" content="20261201145225">
-<meta name="everyfoods-pied" content="bêta 1.7 · 01.12.26">
+<meta name="everyfoods-version" content="20261201150011">
+<meta name="everyfoods-pied" content="bêta 1.8 · 01.12.26">
 <meta name="theme-color" content="#fbfaf7">
 <title>every · nous</title>
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -148,6 +148,17 @@ textarea{width:100%;margin-top:14px;min-height:84px;font-size:16px;padding:10px 
 .aff button svg{width:17px;height:17px}
 .aff button.on{background:#fff;color:var(--encre);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .grille{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 16px 4px}
+.grille.une{grid-template-columns:1fr;gap:14px}
+.grille.une .carte .ph{aspect-ratio:16/10}
+.grille.une .carte .nm{font-size:16px;-webkit-line-clamp:1}
+.grille.une .carte .tx{padding:11px 13px 13px;gap:5px}
+.carte .ds{font-size:13px;color:#6b6555;line-height:1.35}
+.types{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.types::-webkit-scrollbar{display:none}
+.types button{white-space:nowrap;padding:5px 10px;border-radius:14px;font-size:13px;font-weight:500;border:1px solid #ddd7ca;background:#fff;color:#5c574b}
+.types button small{font-size:11px;color:var(--doux);margin-left:3px}
+.types button.on{background:var(--encre);border-color:var(--encre);color:#fff}
+.types button.on small{color:#cfc9bb}
 .carte{background:var(--carte);border:1px solid var(--trait);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;min-width:0}
 .carte .ph{position:relative;aspect-ratio:1/1}
 .carte .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -194,7 +205,7 @@ mark{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 <div class="voile centre cache" id="boiteVoile"><div class="boite" id="boite" role="dialog" aria-modal="true"></div></div>
 <div class="toast cache" id="toast" aria-live="polite"><span id="toastTxt"></span><button id="toastBtn">Annuler</button></div>
 
-<script src="donnees/catalogue.js?v=20261201145225"></script>
+<script src="donnees/catalogue.js?v=20261201150011"></script>
 <script>
 (function () {
 'use strict';
@@ -234,10 +245,14 @@ let profil = lire(K.profil, null);
 if (!PROFILS.some(p => p.id === profil)) profil = null;
 let vue = lire(K.vue, 'congelo');
 if (!['congelo', 'catalogue', 'commande'].includes(vue)) vue = 'congelo';
-let cat = Object.assign({ q: '', filtre: 'tout', tri: 'az', aff: 'liste' }, lire(K.cat, {}));
+let cat = Object.assign({ q: '', filtre: 'tout', tri: 'az', aff: 'liste', type: 'tous' }, lire(K.cat, {}));
 if (!['az', 'note', 'every'].includes(cat.tri)) cat.tri = 'az';
-if (!['liste', 'grille'].includes(cat.aff)) cat.aff = 'liste';
-const sauverCat = () => ecrire(K.cat, { filtre: cat.filtre, tri: cat.tri, aff: cat.aff });
+if (!['liste', 'une', 'grille'].includes(cat.aff)) cat.aff = 'liste';
+// Types du filtre (indexés par identifiant, calculés par outils/convertir.py)
+const TYPES = [['tous', 'Tous'], ['plat', 'Plats'], ['smoothie', 'Smoothies'], ['shot', 'Shots'], ['petitdej', 'Petit-déj'], ['dessert', 'Desserts'], ['topping', 'Toppings']];
+if (!TYPES.some(([k]) => k === cat.type)) cat.type = 'tous';
+const NB_TYPE = {}; CAT.produits.forEach(p => NB_TYPE[p.type] = (NB_TYPE[p.type] || 0) + 1);
+const sauverCat = () => ecrire(K.cat, { filtre: cat.filtre, tri: cat.tri, aff: cat.aff, type: cat.type });
 cat.q = '';
 
 const VIDE = { note: 0, com: '', goute: false, fav: false, rach: false, stock: 0, mange: 0, cmd: 0, t: 0 };
@@ -267,6 +282,8 @@ const coul = (p) => RUBRIQUES[p.rub[0]].coul;
 const vignette = (p, taille, nb) => `<div class="vg" style="width:${taille}px;height:${taille}px;background:${coul(p)}">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${nb ? `<span class="nbq" style="background:${coul(p)}">${nb}</span>` : ''}</div>`;
 const virg = (x) => String(x).replace('.', ',');
 const noteEvery = (p) => p.noteEvery ? `<span class="ev" title="Note moyenne des clients Every">Every <b>${virg(p.noteEvery.toFixed(1))}</b> <span class="st">★</span> (${p.avis})</span>` : '';
+// Version 800 px de la photo, pour les affichages pleine largeur (une colonne, fiche)
+const photoGrande = (u) => (u || '').replace(/\/m\/480x0$/, '/m/800x0').replace(/([?&])width=480\b/, '$1width=800');
 const chf = (x) => x.toFixed(2).replace('.', ',');
 function metaPlat(d, avecStock) {
   const m = [];
@@ -359,18 +376,21 @@ const FILTRES = [['tout', 'Tout'], ['pasgoute', 'Pas goûté'], ['fav', 'Favoris
 function vueCatalogue() {
   const garder = document.activeElement && document.activeElement.id === 'cherche';
   let h = `<div class="outils"><input id="cherche" class="cherche" type="search" placeholder="Plat ou ingrédient, ex. sans coriandre" value="${esc(cat.q)}" autocomplete="off">
-    <div class="chips">${FILTRES.map(([k, l]) => `<button data-filtre="${k}" class="${cat.filtre === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <div class="chips">${FILTRES.map(([k, l]) => `<button data-filtre="${k}" class="${cat.filtre === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="types" role="group" aria-label="Type">${TYPES.filter(([k]) => k === 'tous' || NB_TYPE[k]).map(([k, l]) => `<button data-type="${k}" class="${cat.type === k ? 'on' : ''}">${l}${k === 'tous' ? '' : `<small>${NB_TYPE[k]}</small>`}</button>`).join('')}</div></div>
     <div class="tri">Tri : <button data-tri="az" class="${cat.tri === 'az' ? 'on' : ''}">A-Z</button><button data-tri="note" class="${cat.tri === 'note' ? 'on' : ''}">Ma note</button><button data-tri="every" class="${cat.tri === 'every' ? 'on' : ''}">Note Every</button>
       <span class="esp"></span>
       <div class="aff" role="group" aria-label="Affichage">
         <button data-aff="liste" class="${cat.aff === 'liste' ? 'on' : ''}" aria-label="Liste"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="3.5" width="4" height="4" rx="1"/><rect x="8" y="4.5" width="10" height="2" rx="1"/><rect x="2" y="12.5" width="4" height="4" rx="1"/><rect x="8" y="13.5" width="10" height="2" rx="1"/></svg></button>
-        <button data-aff="grille" class="${cat.aff === 'grille' ? 'on' : ''}" aria-label="Grandes photos"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg></button>
+        <button data-aff="une" class="${cat.aff === 'une' ? 'on' : ''}" aria-label="Une colonne, grandes photos"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="2" width="14" height="10" rx="1.5"/><rect x="3" y="14" width="10" height="2" rx="1"/></svg></button>
+        <button data-aff="grille" class="${cat.aff === 'grille' ? 'on' : ''}" aria-label="Deux colonnes"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg></button>
       </div></div>`;
   const termes = lireRecherche(cat.q);
   const autre = autreProfil(profil);
   {
     const liste = CAT.produits.map(p => ({ p, d: plat(profil, p.id), a: plat(autre, p.id), x: termes.length ? correspond(p, termes) : '' })).filter(({ p, d, x }) => {
       if (x === null) return false;
+      if (cat.type !== 'tous' && p.type !== cat.type) return false;
       if (cat.filtre === 'pasgoute') return !d.goute;
       if (cat.filtre === 'fav') return d.fav;
       if (cat.filtre === 'rach') return d.rach;
@@ -384,11 +404,12 @@ function vueCatalogue() {
     h += `<div class="rub">${liste.length} ${liste.length > 1 ? 'produits' : 'produit'}</div>`;
     if (!liste.length) h += `<p class="vide">Aucun plat ne correspond.</p>`;
     const noteAutre = (a) => a.note ? `<span>${esc(nomProfil(autre))} <span class="st">★</span>${virg(a.note)}</span>` : '';
-    if (cat.aff === 'grille') {
-      h += `<div class="grille">` + liste.map(({ p, d, a, x }) => `<div class="carte" data-fiche="${p.id}">
-          <div class="ph" style="background:${coul(p)}">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
+    if (cat.aff === 'grille' || cat.aff === 'une') {
+      const une = cat.aff === 'une';
+      h += `<div class="grille${une ? ' une' : ''}">` + liste.map(({ p, d, a, x }) => `<div class="carte" data-fiche="${p.id}">
+          <div class="ph" style="background:${coul(p)}">${p.photo ? `<img src="${esc(une ? photoGrande(p.photo) : p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
             ${d.fav ? '<span class="cr">♥</span>' : ''}${d.stock ? `<span class="nbq" style="background:${coul(p)}" title="Au congélo">${d.stock}</span>` : ''}</div>
-          <div class="tx"><div class="nm">${esc(p.nom)}</div>
+          <div class="tx"><div class="nm">${esc(p.nom)}</div>${une && p.desc ? `<div class="ds">${esc(p.desc)}</div>` : ''}
             <div class="meta">${metaPlat(d)}${noteAutre(a)}</div>
             <div class="meta">${noteEvery(p) || '<span class="ev">Every : pas encore d\'avis</span>'}</div>
             ${x ? `<span class="trouve" title="${esc(x)}">${surligner(x, termes)}</span>` : ''}</div></div>`).join('') + `</div>`;
@@ -465,7 +486,7 @@ function dessinerFiche() {
     ? `<b>${esc(nomProfil(autre))}</b> ${a.note ? `<span class="st">${etoiles(a.note)}</span>` : (a.goute ? 'l\'a goûté, sans note' : '')}${a.com ? `<div class="q">« ${esc(a.com)} »</div>` : ''}`
     : `${esc(nomProfil(autre))} ne l'a pas encore goûté.`;
   const html = `<div class="poignee"></div>
-    ${p.photo ? `<div class="f-photo" style="background:${coul(p)}"><img src="${esc(p.photo)}" alt="" decoding="async" onerror="this.remove()"></div>` : ''}
+    ${p.photo ? `<div class="f-photo" style="background:${coul(p)}"><img src="${esc(photoGrande(p.photo))}" alt="" decoding="async" onerror="this.remove()"></div>` : ''}
     <div class="f-titre">${esc(p.nom)}</div>
     ${p.desc ? `<div class="f-desc">${esc(p.desc)}</div>` : ''}
     <div class="f-sous">${chf(p.prix)} CHF</div>
@@ -597,6 +618,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.filtre) { cat.filtre = t.dataset.filtre; sauverCat(); afficher(); return; }
   if (t.dataset.tri) { cat.tri = t.dataset.tri; sauverCat(); afficher(); return; }
   if (t.dataset.aff) { cat.aff = t.dataset.aff; sauverCat(); afficher(); return; }
+  if (t.dataset.type) { cat.type = t.dataset.type; sauverCat(); afficher(); return; }
   if (t.dataset.ajout) {
     t.dataset.qui.split(',').forEach(pr => { const d = plat(pr, t.dataset.ajout); maj(pr, t.dataset.ajout, { cmd: d.cmd + 1 }); });
     afficher(); return;
