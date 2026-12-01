@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="everyfoods-version" content="20261201150011">
-<meta name="everyfoods-pied" content="bêta 1.8 · 01.12.26">
+<meta name="everyfoods-version" content="20261201150412">
+<meta name="everyfoods-pied" content="bêta 1.9 · 01.12.26">
 <meta name="theme-color" content="#fbfaf7">
 <title>every · nous</title>
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -181,6 +181,47 @@ textarea{width:100%;margin-top:14px;min-height:84px;font-size:16px;padding:10px 
 .f-ingr button{margin-top:4px;font-size:13px;font-weight:600;color:var(--orange)}
 mark{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 .pied{text-align:center;font-size:11px;color:#b3ad9f;margin:26px 0 8px}
+
+/* ===== Ordinateur (900 px et plus) ===== */
+@media (min-width: 900px) {
+  .app{max-width:1240px;padding-bottom:40px}
+  .top{padding:14px 24px 12px}
+  /* Les onglets remontent dans l'en-tête */
+  .nav{top:0;bottom:auto;left:50%;width:auto;max-width:none;height:auto;padding:13px 0 0;border:0;background:transparent;gap:4px;justify-content:center}
+  .nav button{flex:none;flex-direction:row;gap:7px;font-size:14px;padding:7px 14px;border-radius:18px;color:#6b6555}
+  .nav button svg{width:18px;height:18px}
+  .nav button.on{background:#fdf0e6;color:var(--orange)}
+  .nav .bdg i{top:-6px;right:-10px}
+  .toast{bottom:28px}
+  .outils,.tri{padding-left:24px;padding-right:24px}
+  .outils{display:grid;grid-template-columns:minmax(280px,420px) 1fr;column-gap:16px;align-items:center}
+  .outils .chips{margin-top:0}
+  .outils .types{grid-column:1 / -1}
+  .rub,.sec{padding-left:24px;padding-right:24px}
+  /* Catalogue : plus de colonnes */
+  .lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));column-gap:28px;padding:0 24px}
+  .lst .row{padding-left:4px;padding-right:4px}
+  .grille{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;padding:8px 24px 4px}
+  .grille.une{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+  .carte{transition:box-shadow .15s,transform .15s}
+  .carte:hover{box-shadow:0 6px 20px rgba(0,0,0,.08);transform:translateY(-2px)}
+  .row:hover{background:#f6f3ec}
+  /* Congélo */
+  .hero{margin:18px 24px 10px}
+  .fzs{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:4px 16px;padding:0 24px}
+  .fzs .fz{margin:6px 0}
+  /* Commande : colonne lisible au centre */
+  .vue-commande{max-width:760px;margin:0 auto}
+  /* Fiche : grande fenêtre, photo à gauche, contenu à droite */
+  .voile{align-items:center;padding:24px}
+  .feuille{width:min(1100px,100%);max-width:none;height:min(760px,100%);max-height:none;border-radius:22px;padding:0;display:flex;overflow:hidden;transition:none;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .poignee{display:none}
+  .f-photo{width:50%;height:100%;margin:0;flex:none}
+  .f-corps{flex:1;overflow-y:auto;padding:30px 32px 30px}
+  .f-titre{font-size:30px}
+  .f-desc{font-size:16px}
+  .etoiles button{font-size:38px}
+}
 </style>
 </head>
 <body>
@@ -205,7 +246,7 @@ mark{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
 <div class="voile centre cache" id="boiteVoile"><div class="boite" id="boite" role="dialog" aria-modal="true"></div></div>
 <div class="toast cache" id="toast" aria-live="polite"><span id="toastTxt"></span><button id="toastBtn">Annuler</button></div>
 
-<script src="donnees/catalogue.js?v=20261201150011"></script>
+<script src="donnees/catalogue.js?v=20261201150412"></script>
 <script>
 (function () {
 'use strict';
@@ -282,8 +323,9 @@ const coul = (p) => RUBRIQUES[p.rub[0]].coul;
 const vignette = (p, taille, nb) => `<div class="vg" style="width:${taille}px;height:${taille}px;background:${coul(p)}">${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${nb ? `<span class="nbq" style="background:${coul(p)}">${nb}</span>` : ''}</div>`;
 const virg = (x) => String(x).replace('.', ',');
 const noteEvery = (p) => p.noteEvery ? `<span class="ev" title="Note moyenne des clients Every">Every <b>${virg(p.noteEvery.toFixed(1))}</b> <span class="st">★</span> (${p.avis})</span>` : '';
-// Version 800 px de la photo, pour les affichages pleine largeur (une colonne, fiche)
-const photoGrande = (u) => (u || '').replace(/\/m\/480x0$/, '/m/800x0').replace(/([?&])width=480\b/, '$1width=800');
+// Version plus grande de la photo, pour les affichages larges (une colonne, fiche) : 800 px, 1200 px pour la fiche sur ordinateur
+const photoGrande = (u, l = 800) => (u || '').replace(/\/m\/480x0$/, '/m/' + l + 'x0').replace(/([?&])width=480\b/, '$1width=' + l);
+const ORDI = window.matchMedia('(min-width: 900px)');
 const chf = (x) => x.toFixed(2).replace('.', ',');
 function metaPlat(d, avecStock) {
   const m = [];
@@ -304,6 +346,7 @@ function afficher() {
   const n = totalCommande();
   const b = $('#nbcmd'); b.hidden = !n; b.textContent = n;
   if (!profil) { $('#vue').innerHTML = ''; return; }
+  $('#vue').className = 'vue-' + vue;
   if (vue === 'congelo') vueCongelo();
   else if (vue === 'catalogue') vueCatalogue();
   else vueCommande();
@@ -318,10 +361,10 @@ function vueCongelo() {
   let h = `<div class="hero"><div><div class="l">Au congélo de ${esc(nomProfil(profil))}</div><div class="big">${total} ${total > 1 ? 'plats' : 'plat'}</div></div>
     <button class="btn" data-act="allerCommande">+ Commande reçue</button></div>`;
   if (!items.length) h += `<p class="vide">Rien au congélo pour l'instant.<br>Ajoute des plats depuis le catalogue, ou prépare la prochaine commande.</p>`;
-  h += items.map(({ p, d }) => `<div class="fz" data-fiche="${p.id}">
+  h += `<div class="fzs">` + items.map(({ p, d }) => `<div class="fz" data-fiche="${p.id}">
       ${vignette(p, 56, d.stock)}
       <div class="n"><div class="nm">${esc(p.nom)}${d.fav ? ' <span class="coeur">♥</span>' : ''}</div><div class="meta">${metaPlat(d)}</div></div>
-      <button class="btn g" data-mange="${p.id}">J'en mange un</button></div>`).join('');
+      <button class="btn g" data-mange="${p.id}">J'en mange un</button></div>`).join('') + `</div>`;
   if (anciens.length) h += `<p class="vide">${anciens.length} plat(s) en stock ne sont plus au catalogue Every.</p>`;
   $('#vue').innerHTML = h;
 }
@@ -414,11 +457,11 @@ function vueCatalogue() {
             <div class="meta">${noteEvery(p) || '<span class="ev">Every : pas encore d\'avis</span>'}</div>
             ${x ? `<span class="trouve" title="${esc(x)}">${surligner(x, termes)}</span>` : ''}</div></div>`).join('') + `</div>`;
     } else {
-      h += liste.map(({ p, d, a, x }) => `<div class="row" data-fiche="${p.id}">
+      h += `<div class="lst">` + liste.map(({ p, d, a, x }) => `<div class="row" data-fiche="${p.id}">
         ${vignette(p, 48)}<div class="n"><div class="nm">${esc(p.nom)}${d.fav ? ' <span class="coeur">♥</span>' : ''}</div>
         <div class="meta">${metaPlat(d)}${noteAutre(a)}${noteEvery(p)}</div>
         ${x ? `<span class="trouve" title="${esc(x)}">${surligner(x, termes)}</span>` : ''}</div>
-        ${d.stock ? `<span class="stq" title="Au congélo">×${d.stock}</span>` : ''}</div>`).join('');
+        ${d.stock ? `<span class="stq" title="Au congélo">×${d.stock}</span>` : ''}</div>`).join('') + `</div>`;
     }
   }
   $('#vue').innerHTML = h;
@@ -486,7 +529,8 @@ function dessinerFiche() {
     ? `<b>${esc(nomProfil(autre))}</b> ${a.note ? `<span class="st">${etoiles(a.note)}</span>` : (a.goute ? 'l\'a goûté, sans note' : '')}${a.com ? `<div class="q">« ${esc(a.com)} »</div>` : ''}`
     : `${esc(nomProfil(autre))} ne l'a pas encore goûté.`;
   const html = `<div class="poignee"></div>
-    ${p.photo ? `<div class="f-photo" style="background:${coul(p)}"><img src="${esc(photoGrande(p.photo))}" alt="" decoding="async" onerror="this.remove()"></div>` : ''}
+    ${p.photo ? `<div class="f-photo" style="background:${coul(p)}"><img src="${esc(photoGrande(p.photo, ORDI.matches ? 1200 : 800))}" alt="" decoding="async" onerror="this.remove()"></div>` : ''}
+    <div class="f-corps">
     <div class="f-titre">${esc(p.nom)}</div>
     ${p.desc ? `<div class="f-desc">${esc(p.desc)}</div>` : ''}
     <div class="f-sous">${chf(p.prix)} CHF</div>
@@ -509,14 +553,17 @@ function dessinerFiche() {
       : `Clients Every : pas encore d'avis`}</div>
       <a href="${esc(p.page || CAT.source)}" target="_blank" rel="noopener">${p.page ? 'Page Every ↗' : 'everyfoods.ch ↗'}</a></div>
     ${p.ingr ? `<div class="f-ingr"><h3>Ingrédients</h3><div class="txt${ingrOuvert ? '' : ' court'}">${surligner(p.ingr, lireRecherche(cat.q))}</div>
-      ${p.ingr.length > 220 ? `<button data-act="ingr">${ingrOuvert ? 'Réduire' : 'Tout afficher'}</button>` : ''}</div>` : ''}`;
-  if (enSaisie) {   // remplacer tout sauf la zone de texte
+      ${p.ingr.length > 220 ? `<button data-act="ingr">${ingrOuvert ? 'Réduire' : 'Tout afficher'}</button>` : ''}</div>` : ''}
+    </div>`;
+  if (enSaisie) {
+    // Remplacer tout le corps sauf la zone de texte, sans jamais la sortir de la page (sinon elle perd le curseur)
+    const corps = ta.parentElement;
     const tmp = document.createElement('div'); tmp.innerHTML = html;
-    tmp.querySelector('#fiche-com').replaceWith(ta);
-    const f = $('#feuille'); [...f.childNodes].forEach(n => { if (n !== ta) n.remove(); });
-    const avant = [...tmp.childNodes]; const i = avant.indexOf(ta);
-    avant.slice(0, i).forEach(n => f.insertBefore(n, ta));
-    avant.slice(i + 1).forEach(n => f.appendChild(n));
+    const neufs = [...tmp.querySelector('.f-corps').childNodes];
+    const i = neufs.findIndex(n => n.id === 'fiche-com');
+    [...corps.childNodes].forEach(n => { if (n !== ta) n.remove(); });
+    neufs.slice(0, i).forEach(n => corps.insertBefore(n, ta));
+    neufs.slice(i + 1).forEach(n => corps.appendChild(n));
   } else {
     $('#feuille').innerHTML = html;
   }
@@ -763,7 +810,7 @@ if (!profil) {
     <div class="choix">${PROFILS.map(p => `<button data-p="${p.id}">${esc(p.nom)}</button>`).join('')}</div>`);
 }
 synchroMaintenant();
-window.__ef = { etat: () => etat, ouvrirFiche, afficher };
+window.__ef = { etat: () => etat, ouvrirFiche, afficher, redessiner: () => ficheId && dessinerFiche() };
 })();
 </script>
 </body>
